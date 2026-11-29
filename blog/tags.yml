@@ -74,3 +74,39 @@ calibre:
   label: Calibre
   permalink: /calibre
   description: Calibre 电子书库管理、格式转换与设备传输。
+防御性编程:
+  label: 防御性编程
+  permalink: /防御性编程
+  description: 不信任上游输入与下游行为,用代码显式表达边界与契约。
+git:
+  label: Git
+  permalink: /git
+  description: 版本控制、分支协作与提交历史管理。
+版本控制:
+  label: 版本控制
+  permalink: /版本控制
+  description: 代码快照、分支模型与历史演进的管理方式。
+团队协作:
+  label: 团队协作
+  permalink: /团队协作
+  description: 分支工作流、提交规范与代码评审约定。
+互联网黑话:
+  label: 互联网黑话
+  permalink: /互联网黑话
+  description: 行业内部流行表达的来源、真实含义与使用场景。
+职场:
+  label: 职场
+  permalink: /职场
+  description: 沟通、汇报与协作中的表达方式。
+算法:
+  label: 算法
+  permalink: /算法
+  description: 排序、查找、动态规划等经典算法的实现与分析。
+数据结构:
+  label: 数据结构
+  permalink: /数据结构
+  description: 数组、链表、树、图等基础数据结构的设计与实现。
+用户体验:
+  label: 用户体验
+  permalink: /用户体验
+  description: 减少点击、降低认知负担、提升效率的交互设计方法。

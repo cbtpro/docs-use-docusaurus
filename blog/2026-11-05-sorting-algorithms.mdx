@@ -1,0 +1,926 @@
+---
+title: 十大经典排序算法全解：Java 与 TypeScript 双实现
+authors: [cbtpro]
+description: 冒泡、插入、选择、希尔、快排、归并、堆排、桶排、计数、基数十种排序算法的原理、Java 实现与 TypeScript 实现，附可视化演示和性能对比。
+tags:
+  - 算法
+  - java
+  - 前端
+  - 数据结构
+  - 后端
+---
+
+import { SortingDemo, SortBenchmark } from '@site/src/components/sortingAlgorithms'
+
+排序算法是计算机科学的基础。面试会考、工作中也会遇到——哪怕你不自己写排序，理解不同排序的特性（时间复杂度、空间复杂度、稳定性）也能帮你在合适的场景选择合适的方案。
+
+本文梳理十种经典排序算法。前七种是**比较排序**（通过比较两个元素大小来决定顺序），后三种是**非比较排序**（利用数据本身的范围信息实现接近线性的时间复杂度）。每种算法都提供 Java 和 TypeScript 两个版本的代码实现，并附带一个可以直接在浏览器里观看排序过程的可视化演示组件。
+
+{/* truncate */}
+
+## 先看整体对比
+
+在深入每个算法之前，先通过一张表建立全局印象：
+
+| 算法 | 类型 | 平均时间 | 最坏时间 | 空间 | 稳定性 |
+| --- | --- | --- | --- | --- | --- |
+| 冒泡排序 | 比较 | O(n²) | O(n²) | O(1) | 稳定 |
+| 插入排序 | 比较 | O(n²) | O(n²) | O(1) | 稳定 |
+| 选择排序 | 比较 | O(n²) | O(n²) | O(1) | 不稳定 |
+| 希尔排序 | 比较 | O(n^1.3) | O(n²) | O(1) | 不稳定 |
+| 快速排序 | 比较 | O(n log n) | O(n²) | O(log n) | 不稳定 |
+| 归并排序 | 比较 | O(n log n) | O(n log n) | O(n) | 稳定 |
+| 堆排序 | 比较 | O(n log n) | O(n log n) | O(1) | 不稳定 |
+| 桶排序 | 非比较 | O(n + k) | O(n²) | O(n + k) | 稳定* |
+| 计数排序 | 非比较 | O(n + k) | O(n + k) | O(k) | 稳定 |
+| 基数排序 | 非比较 | O(d·(n + k)) | O(d·(n + k)) | O(n + k) | 稳定 |
+
+> *桶排序的稳定性取决于桶内排序算法。
+
+**稳定性**指的是：如果数组中有两个相等的元素，排序后它们的相对顺序是否保持不变。稳定排序能保留业务上的先后关系（比如按时间排，相等时保持输入顺序），不稳定排序则可能打乱。
+
+## 可视化演示
+
+下面这个组件可以让你直观地看到不同排序算法是如何一步步把数组排好序的。选择算法、调节速度、观察比较和交换的过程，比看文字描述要清楚得多。
+
+<SortingDemo />
+
+## 性能基准
+
+看复杂度分析不如实际跑一遍。下面的基准测试会在相同数据上依次执行各算法，记录实际耗时。大数组时会自动跳过 O(n²) 系列算法，因为它们可能要跑好几秒甚至更久。
+
+<SortBenchmark />
+
+## 一、冒泡排序
+
+### 思路
+
+相邻元素两两比较，大的往后移，每轮把最大的"冒泡"到末尾。外层循环控制轮数，内层循环做相邻比较和交换。
+
+### Java 实现
+
+```java
+public class BubbleSort {
+    public static void sort(int[] nums) {
+        if (nums == null || nums.length < 2) return;
+        for (int i = 0; i < nums.length - 1; i++) {
+            // 加一个 swapped 标记，如果这一轮没有发生交换，说明已经有序，提前退出
+            boolean swapped = false;
+            for (int j = 0; j < nums.length - i - 1; j++) {
+                if (nums[j] > nums[j + 1]) {
+                    int temp = nums[j];
+                    nums[j] = nums[j + 1];
+                    nums[j + 1] = temp;
+                    swapped = true;
+                }
+            }
+            if (!swapped) break;
+        }
+    }
+}
+```
+
+### TypeScript 实现
+
+```ts
+export function bubbleSort(nums: number[]): number[] {
+  if (!nums || nums.length < 2) return nums.slice()
+  const arr = nums.slice()
+  const n = arr.length
+  for (let i = 0; i < n - 1; i++) {
+    let swapped = false
+    for (let j = 0; j < n - i - 1; j++) {
+      if (arr[j] > arr[j + 1]) {
+        ;[arr[j], arr[j + 1]] = [arr[j + 1], arr[j]] // 解构赋值交换
+        swapped = true
+      }
+    }
+    if (!swapped) break
+  }
+  return arr
+}
+```
+
+### 复杂度
+
+- **时间**：O(n²)，两层循环嵌套。加了 swapped 标记后，对已经有序的数组可提前退出，实际效果接近 O(n)。
+- **空间**：O(1)，原地排序。
+- **稳定**：是，比较时用的是 `>` 而非 `>=`，相等元素不交换。
+
+### 适合场景
+
+- 教学演示用，逻辑最直观。
+- 对近乎有序的小数组，配合提前退出优化效率不错。
+
+### 演示
+
+<SortingDemo algorithm="bubble" />
+
+## 二、插入排序
+
+### 思路
+
+从第二个元素开始，往前找合适位置插入。前面始终保持有序，后面的元素逐个"插入"到前面已经排好序的子数组里。就像玩扑克牌时整理手牌的方式：拿起一张牌，插到已经排好序的手牌中间。
+
+### Java 实现
+
+```java
+public class InsertSort {
+    public static void sort(int[] nums) {
+        if (nums == null || nums.length < 2) return;
+        for (int i = 0; i < nums.length - 1; i++) {
+            int curr = nums[i + 1];
+            int preIndex = i;
+            while (preIndex >= 0 && curr < nums[preIndex]) {
+                nums[preIndex + 1] = nums[preIndex]; // 大于 curr 的元素往后挪
+                preIndex--;
+            }
+            nums[preIndex + 1] = curr; // 找到位置，插入
+        }
+    }
+}
+```
+
+### TypeScript 实现
+
+```ts
+export function insertionSort(nums: number[]): number[] {
+  if (!nums || nums.length < 2) return nums.slice()
+  const arr = nums.slice()
+  for (let i = 0; i < arr.length - 1; i++) {
+    const curr = arr[i + 1]
+    let preIndex = i
+    while (preIndex >= 0 && curr < arr[preIndex]) {
+      arr[preIndex + 1] = arr[preIndex]
+      preIndex--
+    }
+    arr[preIndex + 1] = curr
+  }
+  return arr
+}
+```
+
+### 复杂度
+
+- **时间**：O(n²)，最坏情况（逆序）每个元素都要和前面所有元素比较并挪动。但对**近乎有序**的数组，接近 O(n)。
+- **空间**：O(1)。
+- **稳定**：是，插入时只在 `curr < arr[preIndex]` 时挪动，相等的不动。
+
+### 工程应用
+
+插入排序的最大价值是它对近乎有序的数组效率极高。因此在实际工程中，快排、归并等 O(n log n) 算法在递归到小数组时，通常会切换到插入排序做最后的收尾。Java 的 `Arrays.sort()`、Python 的 `list.sort()`、Go 的 `sort.Sort()` 都用了这个策略。
+
+### 演示
+
+<SortingDemo algorithm="insertion" />
+
+## 三、选择排序
+
+### 思路
+
+每轮遍历数组，找到当前未排序部分中最小的元素，把它和当前位置交换。外层循环标记"已排好序"的边界，内层循环在剩余部分里找最小值。
+
+### Java 实现
+
+```java
+public class SelectSort {
+    public static void sort(int[] nums) {
+        if (nums == null || nums.length < 2) return;
+        for (int i = 0; i < nums.length; i++) {
+            int minIndex = i;
+            for (int j = i + 1; j < nums.length; j++) {
+                if (nums[j] < nums[minIndex]) minIndex = j;
+            }
+            int temp = nums[i];
+            nums[i] = nums[minIndex];
+            nums[minIndex] = temp;
+        }
+    }
+}
+```
+
+### TypeScript 实现
+
+```ts
+export function selectionSort(nums: number[]): number[] {
+  if (!nums || nums.length < 2) return nums.slice()
+  const arr = nums.slice()
+  for (let i = 0; i < arr.length; i++) {
+    let minIndex = i
+    for (let j = i + 1; j < arr.length; j++) {
+      if (arr[j] < arr[minIndex]) minIndex = j
+    }
+    ;[arr[i], arr[minIndex]] = [arr[minIndex], arr[i]]
+  }
+  return arr
+}
+```
+
+### 复杂度
+
+- **时间**：O(n²)。无论数据分布如何，每轮都要完整遍历剩余部分，不会提前退出。
+- **空间**：O(1)。
+- **稳定**：**不稳定**。问题出在交换这一步：如果数组里有两个相等的元素（比如 `[3a, 3b, 1]`），找到最小值 `1` 后，把它和第一个位置的 `3a` 交换，变成 `[1, 3b, 3a]`——`3b` 跑到了 `3a` 前面，相对顺序颠倒了。
+
+### 为什么不稳定？
+
+稳定排序要求相等元素的相对位置不变。选择排序在交换时可能把一个后面的相等元素"跳"到前面相等元素的位置之前。这在实际业务中可能产生问题——比如按分数排序后，分数相同的学生应该保持原有的学号顺序，但选择排序不保证这一点。
+
+### 演示
+
+<SortingDemo algorithm="selection" />
+
+## 四、希尔排序
+
+### 思路
+
+希尔排序是**插入排序的改进版**，也叫**缩小增量排序**。标准插入排序每次只比较相邻元素，如果一个很小的元素在数组末尾，需要一步步挪到最前面。希尔排序引入了 **gap（增量）** 的概念，让元素可以"大步跳跃"：
+
+1. 先把 gap 设为一个较大的值（常用 Knuth 序列 h = 3h+1 的反向，或直接取 n/2）；
+2. 对间隔为 gap 的元素做插入排序（相当于把数组分成若干个子数组，每个子数组内做插入排序）；
+3. gap 逐步缩小，直到 gap=1 时退化为标准插入排序，但此时数组已经"基本有序"，最后一轮非常快。
+
+### Java 实现
+
+```java
+public class ShellSort {
+    public static void sort(int[] nums) {
+        if (nums == null || nums.length < 2) return;
+        int n = nums.length;
+        // Knuth 序列：h = 3h + 1 的反向
+        int gap = 1;
+        while (gap < n / 3) gap = gap * 3 + 1;
+
+        for (; gap >= 1; gap /= 3) {
+            // 对每个 gap 做插入排序
+            for (int i = gap; i < n; i++) {
+                int temp = nums[i];
+                int j = i;
+                while (j >= gap && temp < nums[j - gap]) {
+                    nums[j] = nums[j - gap];
+                    j -= gap;
+                }
+                nums[j] = temp;
+            }
+        }
+    }
+}
+```
+
+### TypeScript 实现
+
+```ts
+export function shellSort(nums: number[]): number[] {
+  if (!nums || nums.length < 2) return nums.slice()
+  const arr = nums.slice()
+  const n = arr.length
+  let gap = 1
+  while (gap < n / 3) gap = gap * 3 + 1
+  for (; gap >= 1; gap = Math.floor(gap / 3)) {
+    for (let i = gap; i < n; i++) {
+      const temp = arr[i]
+      let j = i
+      while (j >= gap && temp < arr[j - gap]) {
+        arr[j] = arr[j - gap]
+        j -= gap
+      }
+      arr[j] = temp
+    }
+  }
+  return arr
+}
+```
+
+### 复杂度
+
+- **时间**：取决于 gap 序列。Knuth 序列下约为 O(n^1.3)，比 O(n²) 好得多。最坏情况仍然是 O(n²)（gap 每次减半时）。
+- **空间**：O(1)，原地排序。
+- **稳定**：**不稳定**。不同 gap 步长的交换会把相等元素从不同分组中跨组移动，打乱相对位置。
+
+### gap 序列
+
+gap 的选择直接影响效率。常用序列对比：
+
+| 序列 | gap 取值 | 时间复杂度 |
+| --- | --- | --- |
+| Shell 原始 | n/2, n/4, n/8, ... | O(n²) |
+| Knuth | 1, 4, 13, 40, 121, ... (逆) | O(n^1.3) |
+| Sedgewick | 1, 5, 19, 41, 109, ... | O(n^1.2) |
+
+### 工程应用
+
+希尔排序在嵌入式系统和内存受限环境中很有用——它是**原地**、**比 O(n²) 快**、**实现简单**的折中方案。但现代语言的内置排序几乎都用快排/归并，希尔排序更多出现在教学和特定场景中。
+
+### 演示
+
+<SortingDemo algorithm="shell" />
+
+## 五、快速排序
+
+### 思路
+
+分治法的典型代表。从数组中选一个**基准值**（pivot），把数组分成两部分：左边都小于基准，右边都大于基准。然后对左右两部分递归执行同样的操作。
+
+快排的核心是 **partition（分区）** 操作。Java 实现用的是经典的两路指针法：
+
+1. 取数组第一个元素作为基准；
+2. `j` 指针从右向左走，找第一个小于基准的；
+3. `i` 指针从左向右走，找第一个大于基准的；
+4. 如果 `i < j`，交换两者位置；
+5. 重复 2-4，直到 `i == j`；
+6. 把基准和 `i` 位置交换，此时 `i` 就是基准的最终位置。
+
+### Java 实现
+
+```java
+public class QuickSort {
+    public static void sort(int[] nums, int left, int right) {
+        if (left >= right) return;
+        int pivot = partition(nums, left, right);
+        sort(nums, left, pivot - 1);   // 递归左半区
+        sort(nums, pivot + 1, right);  // 递归右半区
+    }
+
+    private static int partition(int[] nums, int left, int right) {
+        int pivot = nums[left];       // 选第一个元素做基准
+        int i = left, j = right;
+        while (i < j) {
+            while (i < j && nums[j] >= pivot) j--;  // 从右向左，找小于基准的
+            while (i < j && nums[i] <= pivot) i++;  // 从左向右，找大于基准的
+            if (i < j) {
+                int temp = nums[i];
+                nums[i] = nums[j];
+                nums[j] = temp;
+            }
+        }
+        // 此时 i == j，这个位置就是基准应该在的地方
+        nums[left] = nums[i];
+        nums[i] = pivot;
+        return i;
+    }
+}
+```
+
+调用方式：`QuickSort.sort(nums, 0, nums.length - 1)`。
+
+### TypeScript 实现
+
+```ts
+export function quickSort(nums: number[]): number[] {
+  if (!nums || nums.length < 2) return nums.slice()
+  const arr = nums.slice()
+  sortRange(arr, 0, arr.length - 1)
+  return arr
+}
+
+function sortRange(arr: number[], left: number, right: number): void {
+  if (left >= right) return
+  const pivot = partition(arr, left, right)
+  sortRange(arr, left, pivot - 1)
+  sortRange(arr, pivot + 1, right)
+}
+
+function partition(arr: number[], left: number, right: number): number {
+  const pivot = arr[left]
+  let i = left
+  let j = right
+  while (i < j) {
+    while (i < j && arr[j] >= pivot) j--
+    while (i < j && arr[i] <= pivot) i++
+    if (i < j) {
+      ;[arr[i], arr[j]] = [arr[j], arr[i]]
+    }
+  }
+  arr[left] = arr[i]
+  arr[i] = pivot
+  return i
+}
+```
+
+注意 TypeScript 版本对外暴露的是单参数函数 `quickSort(nums)`，内部递归调用才传递 `left/right`。这是 API 设计上的小差异——Java 版本因为没有 slice 做拷贝，需要直接操作原数组，所以必须暴露边界参数。
+
+### 复杂度
+
+- **时间**：平均 O(n log n)，最坏 O(n²)。最坏情况出现在数组**已有序**且每次都选第一个元素做基准时——每次 partition 后左边为空，右边是 n-1 个元素，退化成链表式递归。
+- **空间**：O(log n)，递归调用栈的深度。最坏情况 O(n)。
+- **稳定**：**不稳定**，partition 过程中的交换可能打乱相等元素的相对位置。
+
+### 常见优化
+
+1. **基准选择**：随机选基准、三数取中（left/center/right 的中位数），避免最坏情况。
+2. **小数组切换**：当子数组长度小于某个阈值（通常 10-15）时，切换到插入排序。
+3. **三路快排**：把数组分成 `< pivot`、`= pivot`、`> pivot` 三部分，处理有大量重复元素的情况时效率更高。
+
+### 演示
+
+<SortingDemo algorithm="quick" />
+
+## 六、归并排序
+
+### 思路
+
+分治法的另一种实现。**先拆分，再合并**：
+
+1. 把数组从中间一分为二；
+2. 对左右两半分别递归排序；
+3. 把两个已经排好序的数组合并成一个有序数组。
+
+关键在于**合并**这一步。两个有序数组合并成一个有序数组只需要 O(n) 的时间：用两个指针分别指向两个数组的头部，每次取较小的那个放入临时数组。
+
+### Java 实现
+
+```java
+public class MergeSort {
+    public static void sort(int[] nums, int left, int right) {
+        if (left >= right) return;
+        int mid = (left + right) / 2;
+        sort(nums, left, mid);       // 排序左半
+        sort(nums, mid + 1, right);  // 排序右半
+        merge(nums, left, mid, right); // 合并两个有序子数组
+    }
+
+    private static void merge(int[] nums, int left, int mid, int right) {
+        int[] temp = new int[right - left + 1]; // 临时数组
+        int i = left, j = mid + 1, k = 0;
+
+        // 两个子数组都没耗尽时，取较小的
+        while (i <= mid && j <= right) {
+            temp[k++] = nums[i] <= nums[j] ? nums[i++] : nums[j++];
+        }
+        // 左半还有剩余，直接拷贝
+        while (i <= mid) temp[k++] = nums[i++];
+        // 右半还有剩余，直接拷贝
+        while (j <= right) temp[k++] = nums[j++];
+
+        // 把临时数组的结果写回原数组
+        System.arraycopy(temp, 0, nums, left, temp.length);
+    }
+}
+```
+
+### TypeScript 实现
+
+```ts
+export function mergeSort(nums: number[]): number[] {
+  if (!nums || nums.length < 2) return nums.slice()
+  const arr = nums.slice()
+  mergeSortRange(arr, 0, arr.length - 1)
+  return arr
+}
+
+function mergeSortRange(arr: number[], left: number, right: number): void {
+  if (left >= right) return
+  const mid = (left + right) >> 1
+  mergeSortRange(arr, left, mid)
+  mergeSortRange(arr, mid + 1, right)
+  merge(arr, left, mid, right)
+}
+
+function merge(arr: number[], left: number, mid: number, right: number): void {
+  const temp = new Array(right - left + 1)
+  let i = left, j = mid + 1, k = 0
+  while (i <= mid && j <= right) {
+    temp[k++] = arr[i] <= arr[j] ? arr[i++] : arr[j++]
+  }
+  while (i <= mid) temp[k++] = arr[i++]
+  while (j <= right) temp[k++] = arr[j++]
+  for (let m = 0; m < temp.length; m++) {
+    arr[left + m] = temp[m]
+  }
+}
+```
+
+### 复杂度
+
+- **时间**：O(n log n)，最坏也是 O(n log n)。归并排序的性能不受数据分布影响。
+- **空间**：O(n)，每次合并都需要一个临时数组。这是它相比快排的主要劣势。
+- **稳定**：是，合并时比较用的是 `<=`，相等元素左边的先取，保持相对顺序。
+
+### 为什么稳定？
+
+关键在合并函数里的 `nums[i] <= nums[j]`。当左右两边都有相同值时，优先取左边的——而左边的元素来自原数组更靠前的位置，所以相对顺序得以保持。
+
+### 演示
+
+<SortingDemo algorithm="merge" />
+
+## 七、堆排序
+
+### 思路
+
+利用堆这种数据结构。**堆**是一种特殊的完全二叉树，父节点的值总是大于等于（大顶堆）或小于等于（小顶堆）子节点。堆可以用数组高效表示：父节点在 `i`，左孩子在 `2i+1`，右孩子在 `2i+2`。
+
+堆排序的两个阶段：
+
+1. **建堆**：从最后一个非叶子节点开始，自底向上调用 `heapify`，把数组调整成大顶堆。
+2. **排序**：每次把堆顶（最大值）和末尾元素交换，然后对剩下的元素重新做堆化。
+
+### Java 实现
+
+```java
+public class HeapSort {
+    public static void sort(int[] nums) {
+        int n = nums.length;
+        // 建大顶堆：从最后一个非叶子节点向前遍历
+        for (int i = n / 2 - 1; i >= 0; i--) {
+            heapify(nums, n, i);
+        }
+        // 逐个取出堆顶最大值
+        for (int i = n - 1; i > 0; i--) {
+            int temp = nums[0];
+            nums[0] = nums[i];
+            nums[i] = temp;
+            heapify(nums, i, 0); // 剩余元素重新堆化
+        }
+    }
+
+    // 堆化：把以 i 为根的子树调整成大顶堆
+    private static void heapify(int[] nums, int n, int i) {
+        int largest = i;
+        int left = 2 * i + 1;
+        int right = 2 * i + 2;
+        if (left < n && nums[left] > nums[largest]) largest = left;
+        if (right < n && nums[right] > nums[largest]) largest = right;
+        if (largest != i) {
+            int temp = nums[i];
+            nums[i] = nums[largest];
+            nums[largest] = temp;
+            heapify(nums, n, largest);
+        }
+    }
+}
+```
+
+### TypeScript 实现
+
+```ts
+export function heapSort(nums: number[]): number[] {
+  if (!nums || nums.length < 2) return nums.slice()
+  const arr = nums.slice()
+  const n = arr.length
+  for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+    heapify(arr, n, i)
+  }
+  for (let i = n - 1; i > 0; i--) {
+    ;[arr[0], arr[i]] = [arr[i], arr[0]]
+    heapify(arr, i, 0)
+  }
+  return arr
+}
+
+function heapify(arr: number[], n: number, i: number): void {
+  let largest = i
+  const left = 2 * i + 1
+  const right = 2 * i + 2
+  if (left < n && arr[left] > arr[largest]) largest = left
+  if (right < n && arr[right] > arr[largest]) largest = right
+  if (largest !== i) {
+    ;[arr[i], arr[largest]] = [arr[largest], arr[i]]
+    heapify(arr, n, largest)
+  }
+}
+```
+
+### 复杂度
+
+- **时间**：O(n log n)。建堆 O(n)，排序阶段 n-1 次堆化，每次 O(log n)。
+- **空间**：O(1)，原地排序。
+- **稳定**：**不稳定**。堆化和堆顶交换过程中，元素会跨越较大的距离移动，很容易打乱相等元素的相对顺序。
+
+### 堆 vs 快排
+
+同样是 O(n log n)、同样不稳定，堆排序的实际速度通常比快排慢。原因是堆排序的内存访问模式不友好——heapify 需要跳跃式访问父子节点（i → 2i+1），对 CPU 缓存不友好。而快排的 partition 操作是顺序扫描数组，CPU 缓存命中率更高。
+
+堆排序的优势在于它是**原地**且**最坏情况仍然是 O(n log n)**。在嵌入式系统或对内存限制严格的场景下可能有用。
+
+### 演示
+
+<SortingDemo algorithm="heap" />
+
+## 八、桶排序
+
+### 思路
+
+前面六种都是**比较排序**——通过比较两个元素的大小来决定顺序，时间复杂度下限是 O(n log n)。桶排序是**非比较排序**，利用数据本身的范围信息来实现接近线性的时间复杂度。
+
+1. 根据数据范围计算需要多少个桶；
+2. 把每个元素放入对应的桶（根据它的数值映射到桶下标）；
+3. 每个桶内用其他排序算法排好序；
+4. 按桶的顺序依次取出所有元素。
+
+### Java 实现
+
+```java
+public class BucketSort {
+    public static void sort(int[] nums) {
+        if (nums == null || nums.length < 2) return;
+        // 找最大最小值，确定数据范围
+        int max = Integer.MIN_VALUE, min = Integer.MAX_VALUE;
+        for (int num : nums) {
+            min = Math.min(min, num);
+            max = Math.max(max, num);
+        }
+        // 计算桶数。桶数 ≈ (max - min) / n + 1
+        int bucketCount = (max - min) / nums.length + 1;
+        int[][] buckets = new int[bucketCount][];
+
+        // 把每个元素放入对应桶
+        for (int num : nums) {
+            int index = (num - min) / nums.length;
+            buckets[index] = insertInto(buckets[index], num);
+        }
+
+        // 依次合并
+        int k = 0;
+        for (int[] bucket : buckets) {
+            if (bucket == null) continue;
+            for (int num : bucket) nums[k++] = num;
+        }
+    }
+
+    // 用插入排序把 num 放进已排序的桶里
+    private static int[] insertInto(int[] arr, int num) {
+        if (arr == null) return new int[]{num};
+        int[] temp = new int[arr.length + 1];
+        System.arraycopy(arr, 0, temp, 0, arr.length);
+        int i;
+        for (i = temp.length - 2; i >= 0 && temp[i] > num; i--) {
+            temp[i + 1] = temp[i];
+        }
+        temp[i + 1] = num;
+        return temp;
+    }
+}
+```
+
+### TypeScript 实现
+
+```ts
+export function bucketSort(nums: number[]): number[] {
+  if (!nums || nums.length < 2) return nums.slice()
+  const arr = nums.slice()
+  let max = Number.MIN_SAFE_INTEGER
+  let min = Number.MAX_SAFE_INTEGER
+  for (const num of arr) {
+    min = Math.min(min, num)
+    max = Math.max(max, num)
+  }
+  const bucketCount = Math.floor((max - min) / arr.length) + 1
+  const buckets: number[][] = Array.from({ length: bucketCount }, () => [])
+  for (const num of arr) {
+    const index = Math.floor((num - min) / arr.length)
+    buckets[index].push(num)
+  }
+  let k = 0
+  for (const bucket of buckets) {
+    if (bucket.length === 0) continue
+    const sorted = insertionSort(bucket) // 桶内用插入排序
+    for (const num of sorted) arr[k++] = num
+  }
+  return arr
+}
+```
+
+注意 TypeScript 版本直接复用了 `insertionSort` 函数来排桶内元素，更简洁。Java 版本因为是独立的类文件，写了一个辅助方法。
+
+### 复杂度
+
+- **时间**：最好情况 O(n + k)，k 是桶数——数据均匀分布时每个桶元素很少，桶内排序开销很小。最坏情况 O(n²)——所有元素都落入同一个桶，退化成桶内的插入排序。
+- **空间**：O(n + k)，需要额外的桶数组。
+- **稳定**：取决于桶内用的排序算法。桶内用插入排序（稳定），整体就是稳定的。
+
+### 适用条件
+
+桶排序对**数据分布均匀**的场景效果最好。如果数据范围很大但分布极不均匀（比如 [1, 2, 3, 1000000]），绝大多数桶都是空的，浪费空间。
+
+### 演示
+
+<SortingDemo algorithm="bucket" />
+
+## 九、计数排序
+
+### 思路
+
+计数排序是桶排序的一个特例——**每个值一个桶**。核心步骤：
+
+1. 找出数组中的最大值和最小值，计算范围 k = max - min + 1；
+2. 开一个长度为 k 的计数数组，统计每个值出现了多少次；
+3. 对计数数组做**累加**，让 `count[i]` 表示"小于等于 min + i 的元素有多少个"；
+4. 从原数组**从后向前**遍历，累加计数就是元素在结果数组中的位置（减 1）。
+
+关键在第 4 步的**从后向前遍历**——这保证了相等元素的相对顺序，使计数排序成为稳定排序。
+
+### Java 实现
+
+```java
+public class CountingSort {
+    public static int[] sort(int[] nums) {
+        if (nums == null || nums.length < 2) return nums;
+
+        int max = Integer.MIN_VALUE, min = Integer.MAX_VALUE;
+        for (int num : nums) {
+            min = Math.min(min, num);
+            max = Math.max(max, num);
+        }
+        int range = max - min + 1;
+
+        // 如果范围过大，直接返回避免 OOM
+        if (range > 1_000_000) return nums;
+
+        int[] counts = new int[range];
+        for (int num : nums) counts[num - min]++;
+
+        // 累加计数
+        for (int i = 1; i < counts.length; i++) {
+            counts[i] += counts[i - 1];
+        }
+
+        // 从后向前遍历保证稳定性
+        int[] result = new int[nums.length];
+        for (int i = nums.length - 1; i >= 0; i--) {
+            int pos = counts[nums[i] - min] - 1;
+            result[pos] = nums[i];
+            counts[nums[i] - min]--;
+        }
+        return result;
+    }
+}
+```
+
+### TypeScript 实现
+
+```ts
+export function countingSort(nums: number[]): number[] {
+  if (!nums || nums.length < 2) return nums.slice()
+  const arr = nums.slice()
+  let max = arr[0], min = arr[0]
+  for (const num of arr) {
+    if (num > max) max = num
+    if (num < min) min = num
+  }
+  const range = max - min + 1
+  if (range > 1_000_000) return insertionSort(arr) // 范围过大退化为插入排序
+
+  const counts = new Array<number>(range).fill(0)
+  for (const num of arr) counts[num - min]++
+  // 累加计数
+  for (let i = 1; i < counts.length; i++) counts[i] += counts[i - 1]
+  // 从后向前遍历保证稳定性
+  const result = new Array<number>(arr.length)
+  for (let i = arr.length - 1; i >= 0; i--) {
+    const pos = counts[arr[i] - min] - 1
+    result[pos] = arr[i]
+    counts[arr[i] - min]--
+  }
+  return result
+}
+```
+
+### 复杂度
+
+- **时间**：O(n + k)，k 是数据范围。n 遍历一遍，k 遍历一遍。
+- **空间**：O(k)，计数数组。外加 O(n) 的结果数组。
+- **稳定**：是，从后向前遍历 + 累加计数机制保证相等元素相对顺序不变。
+
+### 适用条件
+
+数据必须是**整数**（或能映射到整数），且**范围不能太大**。比如考试分数（0-100）、年龄（0-150）都非常适合。如果数据范围是 0 到 10⁹，这个方法就完全不可用了——你没法分配一个 10 亿长度的数组。
+
+### 演示
+
+<SortingDemo algorithm="counting" />
+
+## 十、基数排序
+
+### 思路
+
+基数排序（Radix Sort）也是非比较排序，按**每一位数字**依次做稳定计数排序。LSD（Least Significant Digit）方式：从个位开始，十位、百位……逐位排序。每次排序只看当前位的数字（0-9），但因为每一轮都是稳定排序，前面排好的低数位顺序在高数位相等时会被保留。
+
+1. 找出最大数，确定有多少位；
+2. 对每一位（个位、十位、百位……）依次执行：
+   - 取每个元素当前位的数字；
+   - 按该数字做稳定的计数排序；
+3. 所有位处理完，数组整体有序。
+
+### Java 实现
+
+```java
+public class RadixSort {
+    public static void sort(int[] nums) {
+        if (nums == null || nums.length < 2) return;
+
+        // 基数排序只处理非负数（负数需按正负分组）
+        int max = Integer.MIN_VALUE;
+        for (int num : nums) if (num > max) max = num;
+
+        // 对每一位做稳定计数排序
+        for (int exp = 1; max / exp > 0; exp *= 10) {
+            int[] counts = new int[10];
+            int[] output = new int[nums.length];
+
+            for (int num : nums) counts[(num / exp) % 10]++;
+            for (int i = 1; i < 10; i++) counts[i] += counts[i - 1];
+
+            // 从后向前遍历保证稳定性
+            for (int i = nums.length - 1; i >= 0; i--) {
+                int digit = (nums[i] / exp) % 10;
+                output[counts[digit] - 1] = nums[i];
+                counts[digit]--;
+            }
+
+            System.arraycopy(output, 0, nums, 0, nums.length);
+        }
+    }
+}
+```
+
+### TypeScript 实现
+
+```ts
+export function radixSort(nums: number[]): number[] {
+  if (!nums || nums.length < 2) return nums.slice()
+  const arr = nums.filter((n) => n >= 0).slice() // 只处理非负数
+  if (arr.length === 0) return arr
+
+  let max = arr[0]
+  for (const num of arr) if (num > max) max = num
+
+  for (let exp = 1; Math.floor(max / exp) > 0; exp *= 10) {
+    const counts = new Array<number>(10).fill(0)
+    const output = new Array<number>(arr.length)
+    for (const num of arr) counts[Math.floor(num / exp) % 10]++
+    for (let i = 1; i < 10; i++) counts[i] += counts[i - 1]
+    // 从后向前遍历保证稳定性
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const digit = Math.floor(arr[i] / exp) % 10
+      output[counts[digit] - 1] = arr[i]
+      counts[digit]--
+    }
+    for (let i = 0; i < arr.length; i++) arr[i] = output[i]
+  }
+  return arr
+}
+```
+
+### 复杂度
+
+- **时间**：O(d × (n + k))，d 是最大位数，k 是基数（十进制为 10）。d 通常很小（32 位整数最多 10 位），实际非常接近 O(n)。
+- **空间**：O(n + k)，需要 output 数组和 counts 数组。
+- **稳定**：是，每一轮计数排序都是稳定的。
+
+### 适用条件
+
+- 数据可以按位拆分（整数、固定长度字符串）。
+- 位数 d 不能太大——如果最大数有几十位，就要跑几十轮计数排序。
+- 需要统一处理负数时，先把负数按绝对值排序再统一加上负号；或者用 LSD 方式配合 19 个桶（-9 到 9）。
+
+### 三种非比较排序的关系
+
+桶、计数、基数排序本质上是同一种思想的不同粒度：
+
+| 算法 | 桶的粒度 | 说明 |
+| --- | --- | --- |
+| 计数排序 | 每个值一个桶 | 桶数 = 数据范围 |
+| 基数排序 | 每位数字一个桶 | 桶数 = 基数（10 或 2） |
+| 桶排序 | 自定义区间 | 桶数自行指定 |
+
+它们的共同点是**都利用了数据本身的分布信息**，绕过了比较排序 O(n log n) 的时间下限。但也因此**只适用于特定类型的数据**——整数、固定位数字符串等。
+
+### 演示
+
+<SortingDemo algorithm="radix" />
+
+## Java vs TypeScript 的实现差异
+
+两种语言在写法上有一些有意思的差别：
+
+| 方面 | Java | TypeScript |
+| --- | --- | --- |
+| **数组原地修改** | Java 数组是引用传递，方法直接修改入参 | TS 函数用 `slice()` 创建拷贝，保持纯函数风格 |
+| **交换写法** | 临时变量 `int temp = a; a = b; b = temp` | 解构赋值 `[a, b] = [b, a]` |
+| **递归参数** | 必须传 `left/right` 边界 | 对外暴露单参数 API，内部封装递归 |
+| **整数除法** | `/` 直接截断 | 需要用 `Math.floor()` 或 `>> 1` |
+| **空值检查** | `nums == null` 显式判空 | TS 的严格空值检查 + 可选链 |
+| **内存模型** | 堆上分配，GC 管理 | 同 JS 引擎 GC，但数组操作有 V8 优化 |
+
+Java 版更贴近底层——你需要手动管理数组边界、处理 `null`、写临时变量交换。TypeScript 版可以利用解构赋值、可选链等语法糖，写出来更简洁，同时通过 TypeScript 的类型系统保证安全性。
+
+## 如何选择
+
+没有哪一种排序在所有场景下都是最优的。实际工作中：
+
+| 场景 | 推荐 |
+| --- | --- |
+| 通用场景，追求平均性能 | **快速排序**（平均 O(n log n)，原地，缓存友好） |
+| 对稳定性有要求 | **归并排序**（稳定且最坏 O(n log n)） |
+| 数据量小（< 100）或近乎有序 | **插入排序**（常数因子小，几乎有序时接近 O(n)） |
+| 嵌入式/内存受限，想要比 O(n²) 快的原地排序 | **希尔排序**（O(n^1.3)，原地） |
+| 需要最坏 O(n log n) 且原地 | **堆排序**（原地，但实际速度比快排慢） |
+| 数据分布均匀、范围可控 | **桶排序**（接近线性时间） |
+| 整数且范围很小（如考试分数） | **计数排序**（O(n + k)，空间 O(k)） |
+| 整数位数少（如 32 位内） | **基数排序**（O(d·(n + k))，d 通常很小） |
+| 业务层排序 | 直接用语言内置的 `sort()`，它已经帮你选好了最优策略 |
+
+Java 的 `Arrays.sort()` 和 Python 的 `list.sort()` 都不是单一算法，而是根据数据特征选择不同策略——这叫 **TimSort**，本质上是归并和插入的混合。Go 的 `sort.Sort()` 也类似，用的是 pdqsort（pattern-defeating quicksort），快排的改进版。**希尔排序**的 gap 序列优化思想也在某些混合排序中出现过。
+
+**绝大多数时候你不需要自己写排序**。但理解这些算法的原理、复杂度和适用场景，能帮你看懂内置排序的行为，在遇到边缘情况时做出正确的工程决策。特别是**非比较排序**这一组，当数据类型满足条件时，它们能突破 O(n log n) 的比较排序下限，达到接近线性的时间复杂度。

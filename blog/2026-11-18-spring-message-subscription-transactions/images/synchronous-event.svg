@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" role="img" aria-labelledby="title desc">
+<title id="title">Spring 同步事件：统一提交或回滚</title><desc id="desc">前提：同步执行、有效代理、相同事务资源，且异常符合回滚规则。</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#536579"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;fill:#24364b}.edge{fill:none;stroke:#536579;stroke-width:2;marker-end:url(#arrow)}.label{font-size:16px;paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round}.body{font-size:19px}.note{font-size:17px;fill:#52647a}</style>
+<rect width="1000" height="650" rx="16" fill="#fff"/>
+<text x="38" y="48" font-size="27" font-weight="700">Spring 同步事件：统一提交或回滚</text>
+<text x="38" y="80" class="note">前提：同步执行、有效代理、相同事务资源，且异常符合回滚规则。</text>
+<rect x="38" y="105" width="924" height="505" rx="14" fill="#f8fbff" stroke="#b9c9d9" stroke-dasharray="7 5"/><text x="56" y="134" font-size="18" font-weight="600">同一线程 · 本地事务 T1</text>
+<polyline points="500,209 500,250" class="edge"/>
+<polyline points="500,314 500,355" class="edge"/>
+<polyline points="500,429 500,470 260,470 260,515" class="edge"/>
+<text x="260" y="458" text-anchor="middle" class="label">成功</text>
+<polyline points="500,470 740,470 740,515" class="edge"/>
+<text x="740" y="458" text-anchor="middle" class="label">异常</text>
+<rect x="310" y="145" width="380" height="64" rx="10" fill="#edf4ff" stroke="#87a9d4" stroke-width="1.5"/>
+<text x="500.0" y="184.0" text-anchor="middle" class="body">OrderService 开启事务 T1</text>
+<rect x="310" y="250" width="380" height="64" rx="10" fill="#edf4ff" stroke="#87a9d4" stroke-width="1.5"/>
+<text x="500.0" y="289.0" text-anchor="middle" class="body">插入订单 → publishEvent</text>
+<rect x="310" y="355" width="380" height="74" rx="10" fill="#edf4ff" stroke="#87a9d4" stroke-width="1.5"/>
+<text x="500.0" y="386.0" text-anchor="middle" class="body">同步监听 → InventoryService</text>
+<text x="500.0" y="412.0" text-anchor="middle" class="body">REQUIRED 加入 T1 并扣减库存</text>
+<rect x="70" y="515" width="380" height="70" rx="10" fill="#eaf7f0" stroke="#78b494" stroke-width="1.5"/>
+<text x="260.0" y="544.0" text-anchor="middle" class="body">成功：提交 T1</text>
+<text x="260.0" y="570.0" text-anchor="middle" class="body">订单与库存一起提交</text>
+<rect x="550" y="515" width="380" height="70" rx="10" fill="#fff1ed" stroke="#d99c89" stroke-width="1.5"/>
+<text x="740.0" y="544.0" text-anchor="middle" class="body">失败：异常传播 → 回滚 T1</text>
+<text x="740.0" y="570.0" text-anchor="middle" class="body">订单与库存一起回滚</text>
+</svg>

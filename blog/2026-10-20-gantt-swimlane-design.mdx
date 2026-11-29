@@ -1,0 +1,865 @@
+---
+title: 从零实现支持泳道的甘特图
+authors: [cbtpro]
+description: 从空目录搭一个甘特图：先给任务分配固定行位，再拍平布局、虚拟滚动、二维拖拽和依赖连线，最后附验收用例和常见问题。
+tags:
+  - 前端
+  - 组件设计
+  - 架构
+  - 软件设计
+---
+
+import GanttDemo from '@site/src/components/gantt-demo/Demo';
+
+这篇从空目录开始，搭一个能横向滚动、纵向滚动、能拖、能连依赖、能折叠泳道的甘特图。技术栈只有 React、TypeScript 和 Vite，不引入图表库，也不依赖后端。
+
+行位分配是全文的重点。甘特图里最容易出错的不是画条，是行号：按可视顺序排行号，筛选一次、折叠一次，任务就跳到别的行，依赖线也跟着错位。先把行位分配好再渲染，后面所有交互都简单。
+
+{/* truncate */}
+
+## 效果预览
+
+完成后打开页面，看到的是左边任务表、右边时间轴，中间一条今日线。三个泳道依次排开，每个泳道头上能折叠，展开后是任务行。
+
+可交互版本就是下面这个组件，代码在 `src/components/gantt-demo`，模块划分和文中一致。
+
+<GanttDemo />
+
+测试组默认是折叠的，点泳道头展开，任务行出现；再点一次收起，行消失，泳道头留着。把研发组的任务往左拖两天、往下拖到设计组，落手就同时改归属和日期。
+
+这套东西和日历组件的实现思路是一路的。日历那篇讲的是按天画片段，每天都要把任务放回固定行位，否则跨天会错位；甘特图是一根连续的条，但行位一样要固定。两篇可以对照着看：[从零实现支持跨天对齐的任务日历](https://github.com/cbtpro/antd-calendar-demo/blob/7225d8669bafe28f40e8fdd0235646895943a3c9/docs/event-calendar-from-scratch.md)。
+
+## 1. 明确目标与实现边界
+
+要实现的东西：
+
+- 左侧任务表加右侧时间轴，垂直滚动同步
+- 泳道分组，可折叠、可锁定、可排序
+- 任务条拖拽改期，拖到别的泳道改归属
+- 任务之间的依赖连线，支持跨泳道
+- 日、周、月三档缩放
+- 一千条任务、一百个泳道下滚动不掉帧
+
+不做的：
+
+- 资源负载直方图
+- 关键路径自动计算，只留数据结构
+- 多人实时协作，用乐观更新加冲突提示
+- 打印和导出
+
+现成的库试过几个。frappe-gantt 轻，但没有泳道也没有虚拟滚动，上千条任务就卡。dhtmlx 功能全，泳道得按它的方式配置，商业授权。vis-timeline 的时间轴能力强，用 group 能模拟泳道，但拖拽和视觉定制麻烦。ag-grid 的表格能力可以借，条和连线还是得自己画。
+
+如果泳道只是按项目分个组、换个底色，改现成库更快。泳道一旦要挂负责人、汇总进度、只读锁定、基线对比，group 模型基本都不够用，最后还是自研。
+
+实现拆成四个部分：
+
+```text
+任务数据 tasks ──→ 行位分配 lane.ts ──→ 布局 layout.ts ──→ 渲染 Gantt.tsx
+                        │                    │
+                        └── 每个任务的 slot   └── rows / y / rowByTask
+```
+
+`lane.ts` 只做一件事，给每条任务算一个稳定的行位。`layout.ts` 把泳道、行位、任务拍平成带 y 坐标的数组。`Gantt.tsx` 只管画，不参与计算。交互层拿到指针坐标，先查布局，再决定改哪个字段。
+
+## 2. 建立工程
+
+### 2.1 脚手架
+
+Node 20 以上，用 Vite 的 react-ts 模板：
+
+```bash
+npm create vite@latest gantt-demo -- --template react-ts
+cd gantt-demo
+npm install
+```
+
+不装 dayjs。日历那篇用 Day.js 比较日期，是因为按天画单元格需要大量日期运算；甘特图这边全部换成整数天索引，日期运算退化成加减法，一个依赖都不用加。后面讲时间坐标时会看到原因。
+
+`package.json` 保持模板生成的样子即可，只需要多一个测试命令：
+
+```json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.8"
+  }
+}
+```
+
+`index.html` 和 `tsconfig.json` 用模板默认的，不用改。
+
+### 2.2 目录
+
+```text
+gantt-demo/
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── src/
+    ├── main.tsx
+    ├── demo.tsx
+    ├── demo-data.ts
+    └── gantt/
+        ├── types.ts
+        ├── lane.ts
+        ├── layout.ts
+        ├── scale.ts
+        ├── links.ts
+        ├── Gantt.tsx
+        └── gantt.css
+```
+
+博客正文里内嵌的版本放在 `src/components/gantt-demo`，文件划分和下面这套一致，只是不单独建工程，样式换成了 CSS Modules。
+
+`main.tsx` 只负责挂载：
+
+```tsx
+import { createRoot } from 'react-dom/client';
+import { Demo } from './demo';
+import './gantt/gantt.css';
+
+createRoot(document.getElementById('root')!).render(<Demo />);
+```
+
+`demo.tsx` 放演示数据，后面再写。先建 `gantt` 目录和类型。
+
+## 3. 任务模型与组件接口
+
+模型第一条原则是泳道为一级实体，不是任务上的一个字符串字段。
+
+```ts title="src/gantt/types.ts"
+export type DayIndex = number;   // 从 origin 起算的整数天
+
+export interface Lane {
+  id: string;
+  title: string;
+  collapsed: boolean;
+  locked: boolean;        // 已发布基线，禁止拖拽
+}
+
+export interface Task {
+  id: string;
+  laneId: string;
+  title: string;
+  startDay: DayIndex;     // 半开区间 [startDay, endDay)
+  endDay: DayIndex;
+  progress: number;
+  deps: string[];
+  slot?: number;          // 由 lane.ts 分配，调用方不要手填
+}
+```
+
+区间用半开。`[3, 6)` 表示三号到五号，占三天，宽度是 `(endDay - startDay) * pxPerDay`。闭区间会让每个任务都多算一天，相邻任务还会重叠一格。半开还带来一个好处：结束日不占用，所以前一个任务结束于 6 号，后一个从 6 号开始，可以直接复用同一个行位。
+
+`slot` 是可选的。业务方传进来的任务不带它，`assignSlots` 算完附加到返回的对象上。渲染读的就是这个字段。
+
+组件接口保持克制：
+
+```ts title="src/gantt/Gantt.tsx 的 props"
+export interface GanttProps {
+  lanes: Lane[];
+  tasks: Task[];
+  pxPerDay?: number;
+  rowHeight?: number;
+  laneHeaderHeight?: number;
+  leftWidth?: number;
+  today?: DayIndex;
+  onTaskMove?: (taskId: string, next: {
+    laneId: string;
+    startDay: DayIndex;
+    endDay: DayIndex;
+  }) => void;
+  onLaneToggle?: (laneId: string) => void;
+}
+```
+
+组件不碰服务端，也不自己存任务状态。拖拽结束后回调 `onTaskMove`，由业务方决定乐观更新还是等服务端。这样组件能直接丢进任何排期页面，也和日历那篇的 `EventCalendar` 保持同一种边界。
+
+## 4. 行位：先分配，再渲染
+
+### 4.1 两种泳道
+
+中文里“泳道”被用了两次，得先分开。
+
+日历那篇的泳道是行位，一条水平轨道，同一个任务跨天时始终在这条轨道上。甘特图里还有另一种泳道，是按项目、团队分的带，带上面有标题、能折叠、能放汇总。为了不混，这篇把前者叫行位，后者叫分组泳道。
+
+| 名称 | 作用 | 挂在哪 |
+| --- | --- | --- |
+| 分组泳道 | 按项目或团队分带，可折叠、可锁定 | `Lane` |
+| 行位 | 泳道内任务的纵向位置，跨筛选、缩放不变 | `Task.slot` |
+
+两者是包含关系：一个分组泳道里有若干行位，一个行位里可以放一条或多条不重叠的任务。
+
+`event.lane`、当天数组的下标、`gridRow` 这几个概念，在日历那篇里是三样东西。甘特图一样：`task.slot` 是布局坐标，`rows` 里的下标是拍平后的索引，`top` 是像素位置。三者不能混用，混用就会错位。
+
+### 4.2 行位要守的三条规则
+
+1. 同一分组泳道内，时间上有重叠的两条任务不能共用行位。
+2. 任务的行位在整个生命周期内固定，筛选、折叠、缩放、滚动、拖拽结束都不能变。
+3. 行位空出来可以被后来的任务复用。半开区间下，只要 `end <= start` 就能复用。
+
+第二条最容易被破坏。产品加一个“只看未完成”的筛选，或者加一个搜索框，实现时顺手就用过滤后的数组下标去排行号，于是一筛选，所有任务往上跳，依赖线指向了别的行。
+
+### 4.3 为什么按可视数组排行号会错位
+
+假设 A 占 1 到 3 号，B 占 3 到 6 号，C 占 6 到 9 号。正常渲染是三行。
+
+现在勾上“只看未完成”，A 完成了被过滤掉，数组变成 `[B, C]`。如果行号来自下标：
+
+```tsx
+// 错误：行号来自过滤后的下标
+{tasks.map((task, index) => (
+  <div key={task.id} style={{ top: index * rowHeight }}>
+    {task.title}
+  </div>
+))}
+```
+
+B 从第二行跳到第一行，C 从第三行跳到第二行，而它们的时间没变。视觉上是整张图往上滚了一格，依赖线还连着旧坐标，直接错位。
+
+正确的做法是行号来自布局，不来自数组：
+
+```tsx
+const row = layout.rowByTask.get(task.id);
+if (!row) return null;          // 被折叠了，本来就不该画
+const top = row.y;
+```
+
+`rowByTask` 在数据变化时构建一次，之后筛选只影响“画不画”，不影响“画在哪”。
+
+同一个坑还有几个变体。折叠上面的泳道，如果用 `rows.filter(r => !r.hidden).map((r, i) => ...)`，后面的行会整体上移，而任务本来的行位没变，拖拽落点就全错了。虚拟滚动也是，只渲染可视窗口内的行，但那几行的 y 必须来自完整布局，不能按窗口内的序号重算。
+
+判断标准很简单：任何一次重排，如果任务的时间没变而位置变了，就是行号来源错了。
+
+### 4.4 分配算法
+
+分配只做一次，输入是同一分组泳道内的全部任务，输出是带 `slot` 的新数组。
+
+```ts title="src/gantt/lane.ts"
+interface SlotInput {
+  id: string;
+  startDay: number;
+  endDay: number;
+}
+
+export function assignSlots<T extends SlotInput>(
+  tasks: readonly T[],
+): Array<T & { slot: number }> {
+  const sorted = [...tasks].sort(
+    (a, b) =>
+      a.startDay - b.startDay ||
+      b.endDay - a.endDay ||
+      a.id.localeCompare(b.id),
+  );
+
+  const slotEnds: number[] = [];
+
+  return sorted.map((task) => {
+    // 半开区间：结束日不占用，end <= start 就能复用
+    const reusable = slotEnds.findIndex((end) => end <= task.startDay);
+    const slot = reusable === -1 ? slotEnds.length : reusable;
+    slotEnds[slot] = task.endDay;
+    return { ...task, slot };
+  });
+}
+```
+
+排序的三个键缺一不可。先按开始日升序，保证每行里已放的任务都不晚于当前任务。开始日相同按结束日降序，长的先占位，短的更容易复用空出来的行。两个都相同按 id 排，保证同一份数据跑两次结果一致，否则 React 的 key 会抖，测试也不好写。
+
+`slotEnds[i]` 是第 i 行最后一个任务的结束日。找第一条 `end <= start` 的行，找不到就新增一行。注意这里和日历那篇的差别：那篇用闭区间，结束日仍算占用，所以判断是 `isBefore(start, 'day')`；这篇用半开区间，判断直接是 `<=`。
+
+泳道之间互不影响，按泳道分组后再分配：
+
+```ts title="src/gantt/lane.ts"
+export function assignLaneSlots(tasks: Task[]): Task[] {
+  const byLane = new Map<string, Task[]>();
+  for (const task of tasks) {
+    const list = byLane.get(task.laneId) ?? [];
+    list.push(task);
+    byLane.set(task.laneId, list);
+  }
+  return [...byLane.values()].flatMap((list) => assignSlots(list));
+}
+```
+
+如果产品就要一行一个任务，不想紧凑，把 `findIndex` 那行改成总是返回 `slotEnds.length` 即可，其余逻辑不变。两种模式的渲染代码是同一套，因为行位里存的一直是数组。
+
+### 4.5 逐步推演
+
+四条任务放在同一个泳道里，区间都是半开：
+
+| 任务 | 区间 | 判断 | 行位 |
+| --- | --- | --- | --- |
+| A | [1, 4) | 没有已有行，新建 | 0 |
+| B | [2, 5) | 第 0 行结束于 4，4 大于 2，不能复用 | 1 |
+| C | [4, 7) | 第 0 行结束于 4，4 等于 4，复用 | 0 |
+| D | [5, 6) | 第 0 行已更新为 7，不能复用；第 1 行结束于 5，可以复用 | 1 |
+
+处理过程中 `slotEnds` 的变化：
+
+| 处理完 | slotEnds | 发生了什么 |
+| --- | --- | --- |
+| A | [4] | 新增第 0 行 |
+| B | [4, 5] | 新增第 1 行 |
+| C | [7, 5] | 复用第 0 行，结束日改成 7 |
+| D | [7, 6] | 复用第 1 行，结束日改成 6 |
+
+最终第 0 行是 A 和 C，第 1 行是 B 和 D。C 从 4 号开始，A 正好在 4 号结束，首尾相接，视觉上像连在一起，但仍然是两条任务。
+
+```text
+日期     1  2  3  4  5  6  7
+slot 0   A  A  A  C  C  C
+slot 1      B  B  B  D
+```
+
+如果 A 跨到 5 号结束，C 从 4 号开始就重叠了，C 只能进新行，D 也复用不了，最后是四行。行位数等于这个泳道里同时进行的最大任务数。
+
+### 4.6 复杂度和稳定性的边界
+
+设任务数为 n，行数为 L。排序是 O(n log n)，每个任务扫一遍已有行是 O(nL)，总计 O(n log n + nL)，最坏 O(n²)。任务都在同一时间段时 L 接近 n，退化成平方，一千条以内没问题，再多就要换区间树或者按开始日分桶。
+
+行位只对同一份任务集合稳定。新增、删除、改日期都会触发重算，部分任务可能换行。如果希望刷新页面后行位不变，得把 `slot` 存下来，加载时优先用存储值，新任务再分配。日历那篇也提了同样的限制：只传当前月的子集会换行，要求稳定就传一致的数据集合。
+
+还有一个边界，跨泳道拖拽。拖拽改了 `laneId`，目标泳道的行位要重算，源泳道也要重算。重算之后两边的任务都可能换行，而用户只拖了一条。体面的做法是拖拽期间冻结布局，落手后一次性重算并播放一次过渡，别让行在拖拽过程中跳来跳去。
+
+## 5. 布局：把泳道、行位、任务拍平
+
+布局是纯函数，输入泳道、任务和尺寸，输出带 y 的行数组和几个索引。
+
+```ts title="src/gantt/layout.ts"
+const LANE_GAP = 8;
+
+export interface RowBase {
+  y: number;
+  height: number;
+}
+
+export type Row =
+  | (RowBase & { kind: 'lane'; lane: Lane })
+  | (RowBase & { kind: 'slot'; lane: Lane; slot: number; tasks: Task[] });
+
+export interface Layout {
+  rows: Row[];
+  totalHeight: number;
+  rowByTask: Map<string, Row>;
+  laneRanges: Map<string, { top: number; bottom: number }>;
+}
+
+export function buildLayout(
+  lanes: Lane[],
+  tasks: Task[],
+  rowHeight: number,
+  laneHeaderHeight: number,
+): Layout {
+  const byLane = new Map<string, Task[]>();
+  for (const task of tasks) {
+    const list = byLane.get(task.laneId) ?? [];
+    list.push(task);
+    byLane.set(task.laneId, list);
+  }
+
+  const rows: Row[] = [];
+  const rowByTask = new Map<string, Row>();
+  const laneRanges = new Map<string, { top: number; bottom: number }>();
+  let y = 0;
+
+  for (const lane of lanes) {
+    const top = y;
+    rows.push({ kind: 'lane', lane, y, height: laneHeaderHeight });
+    y += laneHeaderHeight;
+
+    if (!lane.collapsed) {
+      const laneTasks = byLane.get(lane.id) ?? [];
+      const slotCount = laneTasks.reduce(
+        (max, task) => Math.max(max, (task.slot ?? 0) + 1),
+        0,
+      );
+
+      for (let slot = 0; slot < slotCount; slot++) {
+        const tasksInSlot = laneTasks
+          .filter((task) => task.slot === slot)
+          .sort((a, b) => a.startDay - b.startDay);
+
+        const row: Row = {
+          kind: 'slot', lane, slot, tasks: tasksInSlot, y, height: rowHeight,
+        };
+        rows.push(row);
+        for (const task of tasksInSlot) {
+          rowByTask.set(task.id, row);
+        }
+        y += rowHeight;
+      }
+    }
+
+    y += LANE_GAP;
+    laneRanges.set(lane.id, { top, bottom: y });
+  }
+
+  return { rows, totalHeight: y, rowByTask, laneRanges };
+}
+```
+
+拍平的好处是虚拟滚动、键盘上下移动、拖拽命中、锚点跳转都只处理一个数组。如果每个泳道一个滚动容器，这些能力每样都要写 N 遍，还要处理 N 份状态同步。
+
+折叠的泳道不推入行位行，只留头部，所以 `rowByTask` 里没有它的任务。依赖线渲染时会用到这一点：找不到行就退回泳道头，而不是让线消失。
+
+泳道头的高度和任务行分开传。泳道头要高一些，塞得下标题、任务数、汇总条和折叠按钮。
+
+## 6. 时间坐标与刻度
+
+坐标只有两个函数，必须互为逆运算。
+
+```ts title="src/gantt/scale.ts"
+export interface TimeScale {
+  originDay: number;
+  pxPerDay: number;
+}
+
+export function dayToX(scale: TimeScale, day: number): number {
+  return (day - scale.originDay) * scale.pxPerDay;
+}
+
+export function xToDay(scale: TimeScale, x: number): number {
+  return scale.originDay + Math.floor(x / scale.pxPerDay);
+}
+```
+
+拖动时取整用 `Math.round`，别用 `Math.floor`，否则往左拖永远慢一格：
+
+```ts
+const deltaDays = Math.round(dx / scale.pxPerDay);
+```
+
+`originDay` 取当年的 1 月 1 日。同一份数据换一年打开，坐标也能对上。跨年视图把 origin 往前推一年重算，别为了省宽度把不同月份压在一起。
+
+工作日和节假日只影响渲染，不影响坐标。周末加底色、节假日加标记，条形还是按自然日算宽度。做成跳过周末的压缩轴，条形长度和日历天数就脱钩了，用户算不清工期。
+
+刻度三档共用一套结构：
+
+```ts title="src/gantt/scale.ts"
+export type ScaleLevel = 'day' | 'week' | 'month';
+
+export interface Tick {
+  day: number;
+  label: string;
+  width: number;
+}
+
+export function buildTicks(level: ScaleLevel, scale: TimeScale, from: number, to: number): Tick[] {
+  switch (level) {
+    case 'day':
+      return range(from, to).map((day) => ({
+        day,
+        label: String(dayOfMonth(day)),
+        width: scale.pxPerDay,
+      }));
+    case 'week':
+      return weekStarts(from, to).map((day) => ({
+        day,
+        label: `W${isoWeek(day)}`,
+        width: 7 * scale.pxPerDay,
+      }));
+    case 'month':
+      return monthStarts(from, to).map((day) => ({
+        day,
+        label: `${monthOf(day)} 月`,
+        width: daysInMonth(day) * scale.pxPerDay,
+      }));
+  }
+}
+```
+
+月视图每个月的宽度不一样，28 到 31 天，必须按实际天数算，不能用固定值，否则二月的刻度和任务条会差一格。周视图用 ISO 周编号，跨年那两周会和第 1 周重叠，用 `isoWeek` 而不是 `getWeek`。
+
+缩放时锚住鼠标下的日期，否则每缩一次视图就跳走：
+
+```ts title="src/gantt/scale.ts"
+export function zoomAt(
+  scroller: HTMLElement,
+  leftWidth: number,
+  scale: TimeScale,
+  nextPxPerDay: number,
+  clientX: number,
+): number {
+  const rect = scroller.getBoundingClientRect();
+  const anchorX = clientX - rect.left + scroller.scrollLeft - leftWidth;
+  const anchorDay = xToDay(scale, anchorX);
+
+  return (
+    dayToX({ ...scale, pxPerDay: nextPxPerDay }, anchorDay) -
+    (clientX - rect.left - leftWidth)
+  );
+}
+```
+
+返回值是新的 `scrollLeft`。设置它要等 React 把新的宽度渲染完，用 `useLayoutEffect`，或者在 `flushSync` 之后设，否则会被旧的内容宽度夹住，缩放几次就偏了。
+
+## 7. 渲染：左栏、时间轴、虚拟滚动
+
+行是绝对定位的，只渲染可视窗口，其余用总高度撑开。
+
+```ts title="src/gantt/Gantt.tsx"
+function findRowAt(rows: Row[], y: number): number {
+  if (rows.length === 0) return -1;
+  let lo = 0;
+  let hi = rows.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (rows[mid].y <= y) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
+}
+
+function visibleRange(rows: Row[], scrollTop: number, viewportH: number, overscan = 4) {
+  const first = findRowAt(rows, scrollTop);
+  const last = findRowAt(rows, scrollTop + viewportH);
+  return [
+    Math.max(0, first - overscan),
+    Math.min(rows.length - 1, last + overscan),
+  ] as const;
+}
+```
+
+行高不固定，泳道头四十、任务行三十二、泳道间距八，不能用行号乘行高估算，必须用前缀和加二分。`buildLayout` 算出来的 `y` 就是前缀和。
+
+滚动容器只做一个，同时管横向和纵向，左栏用 `sticky` 钉住，时间轴表头也用 `sticky` 钉在顶部：
+
+```tsx
+<div className="gantt-scroller" ref={scrollerRef} onScroll={onScroll}>
+  <div className="gantt-content" style={{ width: totalWidth, height: layout.totalHeight }}>
+    <div className="gantt-left" style={{ position: 'sticky', left: 0, width: leftWidth }}>
+      {leftRows}
+    </div>
+    <div className="gantt-grid" style={{ transform: `translateX(${leftWidth}px)` }}>
+      {ticks}
+      {bars}
+      <svg className="gantt-links" width={totalWidth} height={layout.totalHeight}>
+        {paths}
+      </svg>
+    </div>
+  </div>
+</div>
+```
+
+两个滚动容器加 JS 同步也能做，但很容易互相触发，滚轮一动就抖。单一容器只有一个滚动条，不会出现左右两栏滚到不同位置。
+
+z-index 从高到低是左栏、任务条、连线、网格。连线层要 `pointer-events: none`，否则会挡住拖拽和 hover；需要点选连线时，给 `path` 单独开 `pointer-events: stroke`。
+
+泳道头吸顶要单独处理。行是绝对定位的，用不了 `position: sticky`，做法是在内容层里叠一个绝对定位的泳道头，坐标按内容坐标算。元素本身随内容上移 `scrollTop`，只要让它的 y 也等于 `scrollTop`，屏幕上就钉在顶部：
+
+```tsx
+function StickyLaneHeader({ layout, scrollTop }: { layout: Layout; scrollTop: number }) {
+  const lane = laneAt(layout, scrollTop + 1);
+  if (!lane) return null;
+
+  const nextTop = nextLaneTop(layout, lane.id);
+  const y = Math.max(lane.top, Math.min(scrollTop, nextTop - LANE_HEADER_H));
+
+  return (
+    <div className="sticky-lane" style={{ transform: `translateY(${y}px)` }}>
+      <LaneTitle lane={lane} />
+      <LaneSummary lane={lane} />
+    </div>
+  );
+}
+```
+
+下一个泳道头快到时，`min` 会把它顶上去，形成推挤。如果没有这个推挤，当前泳道头是直接消失，界面会闪一下。吸顶层外面包一层 `pointer-events: none`，只让按钮接收事件。
+
+折叠的实现只有两步，改 `collapsed`，重建布局。难点在滚动位置：
+
+```ts title="src/gantt/layout.ts"
+interface LaneState {
+  lanes: Lane[];
+  tasks: Task[];
+  scrollTop: number;
+}
+
+export function toggleLane(state: LaneState, laneId: string) {
+  const before = buildLayout(state.lanes, state.tasks, ROW_H, LANE_H);
+  const anchorTop = before.laneRanges.get(laneId)?.top ?? 0;
+
+  const lanes = state.lanes.map((lane) =>
+    lane.id === laneId ? { ...lane, collapsed: !lane.collapsed } : lane,
+  );
+  const after = buildLayout(lanes, state.tasks, ROW_H, LANE_H);
+  const nextTop = after.laneRanges.get(laneId)?.top ?? 0;
+
+  return {
+    lanes,
+    scrollTop: state.scrollTop + (nextTop - anchorTop),
+  };
+}
+```
+
+折叠上方泳道时，`nextTop - anchorTop` 是负数，滚动位置跟着上移，被操作的泳道头不会从视口里跳走。不做这一步，用户每折一次都得重新找位置。
+
+## 8. 交互
+
+### 8.1 拖拽
+
+拖拽是二维的，横向改期，纵向换泳道。两个维度必须独立，否则用户永远只能二选一。
+
+```ts title="src/gantt/Gantt.tsx"
+interface DragIntent {
+  taskId: string;
+  deltaDays: number;
+  targetLaneId: string;
+}
+
+function resolveIntent(
+  pointer: { x: number; y: number },
+  drag: { taskId: string; startX: number; originLaneId: string },
+  layout: Layout,
+  scale: TimeScale,
+): DragIntent {
+  const deltaDays = Math.round((pointer.x - drag.startX) / scale.pxPerDay);
+  const row = layout.rows[findRowAt(layout.rows, pointer.y)];
+  const targetLaneId = row?.lane.id ?? drag.originLaneId;
+  return { taskId: drag.taskId, deltaDays, targetLaneId };
+}
+```
+
+落点是任务行还是泳道头，都归到 `row.lane.id`。落在泳道之间的空隙，按最近的泳道处理，别出现拖到缝里没反应。
+
+横向改期时，时长不变，整体平移：
+
+```ts
+const nextStart = task.startDay + intent.deltaDays;
+const nextEnd = task.endDay + intent.deltaDays;
+```
+
+纵向换泳道时，`laneId` 变了，`slot` 要在提交后重算，别在拖拽过程中算，否则行会跳。锁定的泳道（已发布基线）从一开始就不显示落点高亮，别让用户拖到底才发现不行。
+
+提交用乐观更新加回滚：
+
+```ts title="src/gantt/Gantt.tsx"
+async function commitMove(taskId: string, next: Task) {
+  const snapshot = tasksRef.current.get(taskId)!;
+  applyLocal(taskId, next);
+
+  try {
+    await onTaskMove?.(taskId, {
+      laneId: next.laneId,
+      startDay: next.startDay,
+      endDay: next.endDay,
+    });
+  } catch (error) {
+    applyLocal(taskId, snapshot);
+    toast(error.message);
+  }
+}
+```
+
+快照是引用，store 必须做不可变更新，否则回滚回去的是被改过的对象。
+
+拖到视口边缘要自动滚动，垂直跨泳道、水平跨日期都支持：
+
+```ts
+function autoScroll(pointerY: number, viewportH: number) {
+  const edge = 48;
+  if (pointerY < edge) return -accel(edge - pointerY);
+  if (pointerY > viewportH - edge) return accel(pointerY - (viewportH - edge));
+  return 0;
+}
+```
+
+`accel` 按距离做二次曲线，离边缘越近滚得越快。用 `requestAnimationFrame` 驱动，别在每个 `pointermove` 里直接改 `scrollTop`，事件频率取决于设备，滚动速度会不一致。
+
+泳道自身也能拖。拖动泳道头调整分组顺序，和任务拖拽是两套事件：任务拖拽的落点是行，泳道拖拽的落点是泳道头；任务拖拽改三个字段，泳道拖拽只改泳道顺序，而且过程中不能触发任务重排，否则整张图跟着抖。
+
+### 8.2 依赖线
+
+起点取前置任务右侧中点，终点取后置任务左侧中点。回退依赖（后置任务开始得比前置结束还早）如果走直角折线，很容易贴着任务条绕一大圈，所以直接用三次贝塞尔，控制点水平外扩：
+
+```ts title="src/gantt/links.ts"
+export function linkPath(from: Rect, to: Rect): string {
+  const x1 = from.x + from.w;
+  const y1 = from.y + from.h / 2;
+  const x2 = to.x;
+  const y2 = to.y + to.h / 2;
+
+  const curve = Math.max(Math.abs(x2 - x1) * 0.5, 24);
+  return `M${x1} ${y1} C${x1 + curve} ${y1}, ${x2 - curve} ${y2}, ${x2} ${y2}`;
+}
+```
+
+`curve` 取下限 24，是为了让前后端几乎贴住时也有一个可见的弯，不然线会退化成直线，看不出方向。
+
+箭头用 `marker`，注意 marker 的颜色不继承 `stroke`，要单独设 `fill`。连线层放在任务条下面，交叉时线从条后面穿过去，比压在上面好看。
+
+跨泳道的线改虚线。跨组依赖通常意味着协作关系，不是同一条泳道内的顺序，视觉上区分开有帮助。
+
+连线只画可视区内的，边多了才不至于卡：
+
+```ts title="src/gantt/links.ts"
+export function visibleLinks(
+  deps: Array<{ from: string; to: string }>,
+  visibleTaskIds: Set<string>,
+  rectOf: (id: string) => { x: number; y: number; w: number; h: number } | undefined,
+) {
+  const result: Array<{ from: string; to: string; path: string }> = [];
+  for (const dep of deps) {
+    if (!visibleTaskIds.has(dep.from) && !visibleTaskIds.has(dep.to)) continue;
+    const from = rectOf(dep.from);
+    const to = rectOf(dep.to);
+    if (!from || !to) continue;
+    result.push({ ...dep, path: linkPath(from, to) });
+  }
+  return result;
+}
+```
+
+一端滚出视口时，可以画到边缘加个箭头，提示还有依赖在视口外。排期视图建议这么做，用户需要知道这个任务被别处的东西卡着。
+
+折叠泳道后，内部任务没有行，`rectOf` 返回 `undefined`，线会集体消失。正确做法是退回泳道头：
+
+```ts title="src/gantt/links.ts"
+export function anchorRect(
+  taskId: string,
+  layout: Layout,
+  rectOf: (id: string) => Rect | undefined,
+  laneHeaderRect: (lane: Lane, top: number, height: number) => Rect,
+): Rect | undefined {
+  const row = layout.rowByTask.get(taskId);
+  if (row) {
+    return rectOf(taskId);
+  }
+  const lane = laneOfTask(taskId);
+  const range = layout.laneRanges.get(lane.id);
+  if (!range) return undefined;
+  return laneHeaderRect(lane, range.top, LANE_HEADER_H);
+}
+```
+
+这条经常被漏掉。折叠一个泳道，指向它的线全没了，用户会以为依赖丢了。
+
+## 9. 验收
+
+### 9.1 先测纯函数
+
+行位分配、布局、坐标、连线都是纯函数，不碰 DOM，测试成本很低。
+
+```ts title="src/gantt/lane.test.ts"
+import { describe, expect, it } from 'vitest';
+import { assignSlots } from './lane';
+
+describe('assignSlots', () => {
+  it('首尾相接的任务复用同一行位', () => {
+    const result = assignSlots([
+      { id: 'A', startDay: 1, endDay: 4 },
+      { id: 'B', startDay: 2, endDay: 5 },
+      { id: 'C', startDay: 4, endDay: 7 },
+      { id: 'D', startDay: 5, endDay: 6 },
+    ]);
+
+    expect(result.find((t) => t.id === 'A')?.slot).toBe(0);
+    expect(result.find((t) => t.id === 'B')?.slot).toBe(1);
+    expect(result.find((t) => t.id === 'C')?.slot).toBe(0);
+    expect(result.find((t) => t.id === 'D')?.slot).toBe(1);
+  });
+
+  it('同一天开始的任务按结束日降序，长的先占位', () => {
+    const result = assignSlots([
+      { id: 'short', startDay: 1, endDay: 2 },
+      { id: 'long', startDay: 1, endDay: 9 },
+    ]);
+
+    expect(result[0].id).toBe('long');
+    expect(result[1].slot).toBe(1);
+  });
+
+  it('输入顺序不影响分配结果', () => {
+    const tasks = [
+      { id: 'A', startDay: 1, endDay: 4 },
+      { id: 'B', startDay: 2, endDay: 5 },
+      { id: 'C', startDay: 4, endDay: 7 },
+    ];
+    const forward = assignSlots(tasks).map((t) => [t.id, t.slot]);
+    const backward = assignSlots([...tasks].reverse()).map((t) => [t.id, t.slot]);
+
+    expect(forward).toEqual(backward);
+  });
+});
+```
+
+布局这边，折叠锚点最值得写一条：
+
+```ts title="src/gantt/layout.test.ts"
+it('折叠上方泳道时，目标泳道头的屏幕位置不变', () => {
+  const state = initialState();
+  const before = buildLayout(state.lanes, state.tasks, 32, 40);
+  const beforeTop = before.laneRanges.get('dev')!.top - state.scrollTop;
+
+  const next = toggleLane(state, 'design');
+  const after = buildLayout(next.lanes, next.tasks, 32, 40);
+  const afterTop = after.laneRanges.get('dev')!.top - next.scrollTop;
+
+  expect(afterTop).toBeCloseTo(beforeTop);
+});
+```
+
+再补一条行位稳定性，这是第 4 节那个坑的回归测试：
+
+```ts title="src/gantt/layout.test.ts"
+const slotOf = (layout: Layout, id: string) => {
+  const row = layout.rowByTask.get(id);
+  return row?.kind === 'slot' ? row.slot : -1;
+};
+
+it('筛选掉已完成任务后，剩余任务的行位不变', () => {
+  const all = buildLayout(lanes, tasks, 32, 40);
+  const done = new Set(['done-1', 'done-2']);
+  const visible = tasks.filter((task) => !done.has(task.id));
+  const filtered = buildLayout(lanes, visible, 32, 40);
+
+  const target = visible[0];
+  expect(slotOf(filtered, target.id)).toBe(slotOf(all, target.id));
+});
+```
+
+这里比较的是行位号，不是绝对 y。筛掉上方的任务，y 本来就会变，那是布局变短了，不算 bug；行位号变了才是真的错位。
+
+### 9.2 浏览器里看这几件事
+
+- 折叠再展开泳道，任务回到原来的行，不串行
+- 拖到另一条泳道，行位重算，依赖线跟着走
+- 横向拖两天，起止日期各加二，时长不变
+- 滚到中间时泳道头吸顶，下一个泳道头到顶时是推上去，不是闪没
+- 缩到月视图，二月刻度和任务条对得上
+- 缩放到 0.5 倍，任务条之间没有白缝
+- 折叠一个有依赖的泳道，线指向泳道头而不是消失
+
+### 9.3 性能
+
+一千条任务、一百个泳道，布局重算控制在十毫秒以内，滚动保持六十帧。超了先看是不是每次 `scroll` 都重建了布局，正常应该只在数据变化时重建。再看任务条有没有不必要的重渲染，`React.memo` 加稳定 key 基本够用。
+
+## 10. 常见问题
+
+为什么不用 dayjs 算坐标。因为夏令时那天只有二十三小时，用毫秒除法算位置，条形会偏一格。整数天索引把日历天变成整数，位置计算只有乘法，也不用处理时区。
+
+为什么筛选后任务跳行。行号来自过滤后的数组下标，不是来自布局。见 4.3。
+
+一千条任务卡不卡。纯布局加二分加可视区渲染，一千条没问题。卡的话先查依赖线是不是全量渲染了，这是最常见的瓶颈。
+
+依赖线穿过任务条怎么办。现在用贝塞尔加连线层置底，遮挡已经不明显。真要彻底避免，得做正交路由和通道分配，代价高得多。
+
+跨年怎么办。origin 往前推一年，重新算 `dayToX`，别改数据。
+
+服务端数据要不要存 slot。要跨会话稳定就存，加载时优先用存储值，新任务再分配。不存也能用，只是每次加载可能换行。
+
+折叠的泳道能拖任务进去吗。能，落点是泳道头，语义是移入该泳道并重新分配行位。锁定泳道不行。
+
+## 11. 后续扩展
+
+现在缺的几块：关键路径只算了字段，没接到界面上；基线对比需要两套条和一条差值阴影，行位要再分一层；任务条内嵌进度和里程碑只画了进度，里程碑还是普通条；资源视图要把行从任务换成资源，`slot` 的含义要重新定义一遍。
+
+组件接口留了 `onTaskMove` 和 `onLaneToggle`，业务方能接管提交和折叠持久化。下一步打算把 `assignSlots` 换成可配置策略，紧凑模式、按资源分配、按依赖层级分配都能换，渲染层不用动。
+
+行位这个东西，越想越像数据库的主键。分配一次，之后所有地方都按它查，不要临时算。临时算的地方多了，总会有一处算错，而且错得很安静，等用户拖一次才发现。

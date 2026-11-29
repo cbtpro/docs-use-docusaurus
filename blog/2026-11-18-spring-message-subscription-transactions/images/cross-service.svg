@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="690" viewBox="0 0 1000 690" role="img" aria-labelledby="title desc">
+<title id="title">跨服务：消息连接两个独立事务</title><desc id="desc">示意直接发送的边界；可靠投递需 Outbox 或中间件事务消息机制。</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#536579"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;fill:#24364b}.edge{fill:none;stroke:#536579;stroke-width:2;marker-end:url(#arrow)}.label{font-size:16px;paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round}.body{font-size:19px}.note{font-size:17px;fill:#52647a}</style>
+<rect width="1000" height="690" rx="16" fill="#fff"/>
+<text x="38" y="48" font-size="27" font-weight="700">跨服务：消息连接两个独立事务</text>
+<text x="38" y="80" class="note">示意直接发送的边界；可靠投递需 Outbox 或中间件事务消息机制。</text>
+<polyline points="245,222 245,275" class="edge"/>
+<text x="370" y="254" text-anchor="middle" class="label">存在发送前崩溃窗口</text>
+<polyline points="425,307 575,307" class="edge"/>
+<text x="500" y="292" text-anchor="middle" class="label">投递</text>
+<polyline points="755,340 755,395" class="edge"/>
+<polyline points="755,460 755,495 245,495 245,540" class="edge"/>
+<text x="245" y="484" text-anchor="middle" class="label">成功</text>
+<polyline points="755,495 755,540" class="edge"/>
+<text x="800" y="515" text-anchor="middle" class="label">失败</text>
+<rect x="65" y="150" width="360" height="72" rx="10" fill="#edf4ff" stroke="#87a9d4" stroke-width="1.5"/>
+<text x="245.0" y="180.0" text-anchor="middle" class="body">订单服务：事务 T1</text>
+<text x="245.0" y="206.0" text-anchor="middle" class="body">写入订单并提交</text>
+<rect x="65" y="275" width="360" height="65" rx="10" fill="#fff8e8" stroke="#d6b76a" stroke-width="1.5"/>
+<text x="245.0" y="314.5" text-anchor="middle" class="body">发送订单事件到 MQ</text>
+<rect x="575" y="275" width="360" height="65" rx="10" fill="#edf4ff" stroke="#87a9d4" stroke-width="1.5"/>
+<text x="755.0" y="301.5" text-anchor="middle" class="body">库存服务收到事件</text>
+<text x="755.0" y="327.5" text-anchor="middle" class="body">开启独立事务 T2</text>
+<rect x="575" y="395" width="360" height="65" rx="10" fill="#edf4ff" stroke="#87a9d4" stroke-width="1.5"/>
+<text x="755.0" y="434.5" text-anchor="middle" class="body">幂等检查 + 扣减库存</text>
+<rect x="65" y="540" width="360" height="75" rx="10" fill="#eaf7f0" stroke="#78b494" stroke-width="1.5"/>
+<text x="245.0" y="571.5" text-anchor="middle" class="body">成功：提交 T2</text>
+<text x="245.0" y="597.5" text-anchor="middle" class="body">随后 ACK / 提交位点</text>
+<rect x="575" y="540" width="360" height="75" rx="10" fill="#fff1ed" stroke="#d99c89" stroke-width="1.5"/>
+<text x="755.0" y="571.5" text-anchor="middle" class="body">失败：回滚 T2</text>
+<text x="755.0" y="597.5" text-anchor="middle" class="body">重试 / 死信 / 触发补偿</text>
+<text x="38" y="655" class="note">消费端失败只影响 T2；T1 已提交，取消订单需要新的业务补偿事务。</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="920" viewBox="0 0 1000 920" role="img" aria-labelledby="title desc">
+<title id="title">Saga：独立事务之后的业务补偿</title><desc id="desc">每一步已经提交；补偿是新的业务操作，并非撤销数据库提交。</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#536579"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;fill:#24364b}.edge{fill:none;stroke:#536579;stroke-width:2;marker-end:url(#arrow)}.label{font-size:16px;paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round}.body{font-size:19px}.note{font-size:17px;fill:#52647a}</style>
+<rect width="1000" height="920" rx="16" fill="#fff"/>
+<text x="38" y="48" font-size="27" font-weight="700">Saga：独立事务之后的业务补偿</text>
+<text x="38" y="80" class="note">每一步已经提交；补偿是新的业务操作，并非撤销数据库提交。</text>
+<polyline points="245,195 245,245" class="edge"/>
+<polyline points="245,310 245,360" class="edge"/>
+<polyline points="245,425 245,500" class="edge"/>
+<text x="280" y="468" text-anchor="middle" class="label">成功</text>
+<polyline points="430,392 570,392" class="edge"/>
+<text x="500" y="378" text-anchor="middle" class="label">失败</text>
+<polyline points="755,425 755,500" class="edge"/>
+<polyline points="755,570 755,625" class="edge"/>
+<text x="790" y="610" text-anchor="middle" class="label">成功</text>
+<polyline points="755,695 755,750" class="edge"/>
+<text x="790" y="732" text-anchor="middle" class="label">成功</text>
+<rect x="60" y="130" width="370" height="65" rx="10" fill="#edf4ff" stroke="#87a9d4" stroke-width="1.5"/>
+<text x="245.0" y="169.5" text-anchor="middle" class="body">T1：创建订单（待完成）</text>
+<rect x="60" y="245" width="370" height="65" rx="10" fill="#edf4ff" stroke="#87a9d4" stroke-width="1.5"/>
+<text x="245.0" y="284.5" text-anchor="middle" class="body">T2：扣减 / 预留库存</text>
+<rect x="60" y="360" width="370" height="65" rx="10" fill="#edf4ff" stroke="#87a9d4" stroke-width="1.5"/>
+<text x="245.0" y="399.5" text-anchor="middle" class="body">T3：执行支付</text>
+<rect x="60" y="500" width="370" height="70" rx="10" fill="#eaf7f0" stroke="#78b494" stroke-width="1.5"/>
+<text x="245.0" y="529.0" text-anchor="middle" class="body">支付成功</text>
+<text x="245.0" y="555.0" text-anchor="middle" class="body">订单完成</text>
+<rect x="570" y="360" width="370" height="65" rx="10" fill="#fff1ed" stroke="#d99c89" stroke-width="1.5"/>
+<text x="755.0" y="399.5" text-anchor="middle" class="body">支付明确失败 → 触发补偿</text>
+<rect x="570" y="500" width="370" height="70" rx="10" fill="#fff8e8" stroke="#d6b76a" stroke-width="1.5"/>
+<text x="755.0" y="542.0" text-anchor="middle" class="body">补偿事务 C2：恢复库存</text>
+<rect x="570" y="625" width="370" height="70" rx="10" fill="#fff8e8" stroke="#d6b76a" stroke-width="1.5"/>
+<text x="755.0" y="667.0" text-anchor="middle" class="body">补偿事务 C1：取消订单</text>
+<rect x="570" y="750" width="370" height="65" rx="10" fill="#eaf7f0" stroke="#78b494" stroke-width="1.5"/>
+<text x="755.0" y="789.5" text-anchor="middle" class="body">补偿完成 → 业务状态一致</text>
+<text x="38" y="855" class="note">任一补偿失败：持久化进度、幂等重试、告警与人工恢复；不能直接标记完成。</text>
+<text x="38" y="885" class="note">支付结果未知时应先查询确认；库存失败也需取消订单，避免无条件退款或恢复。</text>
+</svg>
