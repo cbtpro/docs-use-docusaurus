@@ -23,6 +23,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@ant-design/icons": "^6.3.4",
     "@docusaurus/core": "3.10.2",
     "@docusaurus/faster": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
@@ -43,6 +44,7 @@
     "react-dom": "^19.0.0",
     "react-live": "^4.1.8",
     "react-responsive-carousel": "3.2.23",
+    "swiper": "11.2.10",
     "use-vue-component": "git+git@github.com:cbtpro/use-vue-component.git",
     "vue": "^3.5.18",
     "vue-loader": "^17.4.2"

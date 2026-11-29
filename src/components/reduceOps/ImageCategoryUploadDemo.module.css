@@ -1,0 +1,87 @@
+.toolbar {
+  position: sticky;
+  top: calc(var(--ifm-navbar-height) + 0.5rem);
+  z-index: 2;
+  padding: 0.5rem;
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 0.5rem;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--ifm-background-surface-color);
+  border-radius: inherit;
+}
+
+.dropTarget,
+.activeTarget {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--ifm-color-primary);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.activeTarget {
+  color: var(--ifm-color-white);
+  background: var(--ifm-color-primary-dark);
+  border-style: solid;
+}
+
+.feedback {
+  margin: 0.5rem 0;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.feedback:empty,
+.gallery:empty {
+  display: none;
+}
+
+.category {
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.photo {
+  min-width: 0;
+  padding: 0.375rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 0.5rem;
+}
+
+.thumbnail {
+  height: 5.5rem;
+  object-fit: contain;
+  background: var(--ifm-color-emphasis-100);
+  border-radius: 0.25rem;
+}
+
+.draggable,
+.draggable img {
+  cursor: grab;
+}
+
+.filename {
+  margin: 0.25rem 0;
+  overflow-wrap: anywhere;
+  font-size: 0.825rem;
+}
+
+.select {
+  width: 100%;
+}
