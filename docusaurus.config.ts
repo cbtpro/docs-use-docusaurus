@@ -182,11 +182,10 @@ const config: Config = {
       darkTheme: prismThemes.dracula,
     },
     algolia: {
-      // The application ID provided by Algolia
-      appId: 'C9RWL0KQEO',
+      appId: '15P6LWEYH7',
 
       // Public API key: it is safe to commit it
-      apiKey: 'e8977bac75027268be34cf0ebb5164ba',
+      apiKey: 'a7b0f75e7ccc902bb8d249c95fdedcf8',
 
       indexName: 'docs-use-docusaurus',
 
