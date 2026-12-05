@@ -33,7 +33,7 @@ function SelectBefore() {
         }}
       />
       <span style={{ color: 'rgba(0,0,0,0.45)', fontSize: 12 }}>
-        展开下拉 → 点选项 → 自动收起（3 次操作）
+        展开下拉 → 点选项 → 自动收起（2 次点击）
       </span>
     </Space>
   )
@@ -84,7 +84,7 @@ export default function SelectQuickDemo() {
       before={<SelectBefore />}
       after={<SelectAfter />}
       desc="改进前所有选项都塞在下拉框里，要展开、选、收起；改进后把高频项直接平铺成标签，点一下即选，冷门项才收进「更多」下拉。"
-      beforeHint="展开下拉 → 点选项 → 收起（3 次）"
+      beforeHint="展开下拉 → 点选项 → 自动收起（2 次点击）"
       afterHint="直接点标签（1 次），冷门才点更多"
     />
   )

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button, Col, Modal, Row, Space, Tag } from 'antd'
 import { NotificationOutlined, CustomerServiceOutlined } from '@ant-design/icons'
 import { Swiper, SwiperSlide } from 'swiper/react'
-import { Autoplay, Pagination } from 'swiper/modules'
+import { Pagination } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/pagination'
 import CompareDemo from './CompareDemo'
@@ -37,11 +37,10 @@ function BannerGrid({ title, banners }: { title: string; banners: { id: number; 
       }}
     >
       <div style={{ padding: '8px 12px', background: '#fafafa', fontSize: 12, color: 'rgba(0,0,0,0.45)' }}>
-        {title}
+        {title} · 滑动或点击圆点切换
       </div>
       <Swiper
-        modules={[Autoplay, Pagination]}
-        autoplay={{ delay: 2500, disableOnInteraction: false }}
+        modules={[Pagination]}
         pagination={{ clickable: true }}
         loop
         style={{ height: 60 }}

@@ -1,11 +1,12 @@
 ---
-title: 减少用户操作的 100 种方法（1）：十五个交互案例与 56 条 UX 检查项
+title: 减少用户操作的 100 种方法（1）：十五个交互案例与 57 条 UX 检查项
 authors: [cbtpro]
 slug: reduce-user-operations-100
 description: 拖拽上传、Cascader 级联、位置感知吸附按钮、行内编辑、批量操作、自动保存、粘贴即识别——把用户完成同一件事的操作次数从十几次压到个位数。
 tags: [前端, 用户体验, 组件设计]
 ---
 
+import ShareableModalDemo from '@site/src/components/reduceOps/ShareableModalDemo'
 import ChecklistDemo from '@site/src/components/reduceOps/ChecklistDemo'
 import ImageCategoryUploadDemo from '@site/src/components/reduceOps/ImageCategoryUploadDemo'
 import UploadDemo from '@site/src/components/reduceOps/UploadDemo'
@@ -25,17 +26,19 @@ import NotificationBannerDemo from '@site/src/components/reduceOps/NotificationB
 import DetailEditDemo from '@site/src/components/reduceOps/DetailEditDemo'
 import ValidateAllDemo from '@site/src/components/reduceOps/ValidateAllDemo'
 
-每多一次点击，用户就多一次走神的机会。做后台系统时，经常发现一个表单填下来要点十几次鼠标：选文件要打开系统对话框，选地址要点四次下拉框，每个下拉框还要再开关一次；填到最后，保存按钮还在顶部或底部，得滚一屏才能点到；想改个状态还要跳详情页，保存完再跳回来。用户不是在填表，是在配合我们的组件走流程。
+选一批图片要反复打开文件选择器，改一个状态要先开抽屉，长表单填到一半还得滚回底部找保存。这些操作可以按任务重新组织，减少重复打开、查找和录入。
 
-这篇文章面向 B 端后台、SaaS 和 Web 管理平台，收录 15 个带代码的高频交互案例，以及 56 条可逐项查阅的 UX 检查项。
+这篇文章面向 B 端后台、SaaS 和 Web 管理平台，收录 15 个带代码的高频交互案例，以及 57 条可逐项查阅的 UX 检查项。
 
 {/* truncate */}
 
-- [查阅 56 条 UX 检查项](#b-端软件-ux-优化清单56-条)，按验收要点查找对应演示。
+- [查阅 57 条 UX 检查项](#b-端软件-ux-优化清单57-条)，按验收要点查找对应演示。
 - [阅读 15 个高频交互案例](#15-个高频交互案例)，查看上传、表单、列表和通知等场景的实现。
-- [浏览 56 个检查项的交互案例](#56-条-ux-检查项的交互案例)，按任务比较改进前后的操作路径。
+- [浏览 57 个检查项的交互案例](#57-条-ux-检查项的交互案例)，按任务比较改进前后的操作路径。
 
-## B 端软件 UX 优化清单（56 条）
+<span id="b-端软件-ux-优化清单56-条" />
+
+## B 端软件 UX 优化清单（57 条）
 
 这份清单适用于 B 端后台、SaaS 和 Web 管理平台。点击检查项名称可以直接进入对应演示。评审时可以沿「筛选待办 → 打开单据 → 审批 → 返回列表」检查是否存在重复查找、录入或确认，以及失败后能否继续操作。
 
@@ -117,7 +120,7 @@ import ValidateAllDemo from '@site/src/components/reduceOps/ValidateAllDemo'
 | 46 | [记住用户有权调整的偏好](#46-记住用户有权调整的偏好) | 记住主题和布局等偏好，按需求跨设备同步。由用户控制的水印可纳入偏好设置。 |
 | 47 | [支持查看更新和操作记录](#47-支持查看更新和操作记录) | 版本更新提供可回看的日志，影响当前任务时可主动提示。操作日志可直达有权查看的记录，关键修改可查看前后差异。 |
 
-### 业务专项（9 条）
+### 业务专项（10 条）
 
 涉及状态、权限和数据关系的能力，由对应业务模块明确规则。
 
@@ -132,12 +135,26 @@ import ValidateAllDemo from '@site/src/components/reduceOps/ValidateAllDemo'
 | 54 | [单据备注](#54-单据备注) | 明确备注的可见范围、编辑权限及是否计入正式审计记录。 |
 | 55 | [业务打印](#55-业务打印) | 有纸面交付或归档需求时，提供业务模板和打印预览，保证预览与实际输出一致。 |
 | 56 | [演示和测试数据填充](#56-演示和测试数据填充) | 在明确的演示或测试流程中提供样例填充，标明样例数据，避免混入正式单据。 |
+| 57 | [通过链接直接打开弹窗或抽屉](#57-通过链接直接打开弹窗或抽屉) | 让订单详情等可分享视图拥有独立地址，直接访问或刷新时恢复详情弹窗或抽屉。 |
 
 ## 15 个高频交互案例
 
-### 案例一：上传文件，为什么要先离开网页
+示例均使用本地样例数据，不连接业务接口。代码片段展示交互结构，省略的数据源和 API 需在项目中补齐。密码规则仅用于演示结果展示，不是安全策略推荐；实际策略应按业务与 [NIST 密码指南](https://pages.nist.gov/800-63-4/sp800-63b.html)制定。
 
-#### 原始流程：12 次点击
+### 案例一：上传文件
+
+**保留文件选择按钮，再增加拖拽入口；批量图片先统一上传，再分类。**
+
+<UploadDemo />
+
+<ImageCategoryUploadDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 1 的改进后演示截图](../static/img/blog/reduce-ops-01.jpg)
+
+#### 原始流程：打开文件对话框后选择
 
 普通上传长这样：
 
@@ -150,13 +167,11 @@ import ValidateAllDemo from '@site/src/components/reduceOps/ValidateAllDemo'
 7. （如果是多文件）重复 1-6
 8. 点击「提交」按钮
 
-光是选一个文件，用户就要离开当前页面、在系统文件管理器里翻一遍、再回到页面。这中间任何一步卡顿、找不到文件、选错目录，都会增加一次返回重来的成本。
+文件对话框适合按目录选择；图片已经在桌面上时，拖入页面可以省去一次重新定位。
 
 #### 改进方案：保留按钮 + 增加拖拽
 
-下面的演示可以直接动手：用右上角的「改进前 / 改进后」切换，对比两种上传方式。改进后试试把文件从桌面拖进虚线框。
 
-<UploadDemo />
 
 系统文件对话框有它的价值：键盘党、精确路径、批量选中连续文件，这些在网页里做起来反而麻烦。所以不要删按钮，要**在按钮之外加一条更短的路**。
 
@@ -204,7 +219,13 @@ export function UploadZone({ onFiles }: { onFiles: (files: File[]) => void }) {
       role="button"
       tabIndex={0}
       onClick={() => inputRef.current?.click()}
-      onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          inputRef.current?.click();
+        }
+      }}
       onDragEnter={handleDragEnter}
       onDragOver={(e) => e.preventDefault()}
       onDragLeave={handleDragLeave}
@@ -220,6 +241,7 @@ export function UploadZone({ onFiles }: { onFiles: (files: File[]) => void }) {
       {dragging ? '松开以上传文件' : '点击选择，或将文件拖拽到此处'}
       <input
         ref={inputRef}
+        onClick={(e) => e.stopPropagation()}
         type="file"
         multiple
         style={{ display: 'none' }}
@@ -239,8 +261,8 @@ export function UploadZone({ onFiles }: { onFiles: (files: File[]) => void }) {
 
 - **`dragenter`/`dragleave` 会在子元素之间反复触发**，必须用计数器（上面的 `depthRef`），否则边框会闪烁。
 - **必须 `preventDefault` 在 `dragover` 上**，否则 `drop` 事件根本不触发，浏览器会直接把文件打开成新页面。
-- **文件夹拖拽**：`e.dataTransfer.files` 拿不到文件夹内容，要用 `webkitGetAsEntry()` 递归遍历。如果产品只接受单文件，直接在拖拽时判断一下 `e.dataTransfer.items` 里有没有 `kind === 'file'` 且 `type` 为空的项即可。
-- **无障碍**：保留 `role="button"` 和 `Enter` 键触发，否则键盘用户只能用 Tab 切到隐藏 input。
+- **文件夹拖拽**：`e.dataTransfer.files` 拿不到文件夹内容，要用 `webkitGetAsEntry()` 递归遍历。空 MIME 类型也可能是普通文件，不能据此判断文件夹；需要通过条目 API 判断，并准备不支持该 API 时的提示。
+- **键盘操作**：自定义按钮区域要支持 Enter 和空格，并显示焦点。`display: none` 的 input 不在 Tab 顺序里，不能把它当作键盘入口。
 
 #### 为什么不直接删按钮
 
@@ -252,13 +274,23 @@ export function UploadZone({ onFiles }: { onFiles: (files: File[]) => void }) {
 
 **改进方案。** 用一个入口一次选齐图片，先在「未分类」区域渲染缩略图。用户可点开看大图，拖动缩略图时，工具栏会显示三个分类投放区。拖到某个分类上会高亮，松手后图片移入该分类，数量同步更新。放错了可以从当前分类拖到另一栏。触屏或键盘操作时，可以用图片下方的分类选择器。
 
-<ImageCategoryUploadDemo />
 
 试试「载入样例图片」，再拖动任意缩略图。切到「改进前」，可以体验每个类别分别打开文件选择器的路径。当三类都有内容时，文件选择器从打开 **3 次**减到 **1 次**。分类判断仍由用户完成，但可以看着图片在同一个页面里分。
 
 **实现要点。** 用稳定的图片 ID 关联文件和预览。拖动时传图片 ID，投放成功后只改分类字段，拖出或取消时清理投放层。文件可以先暂存、分类确认后统一提交，也可以先上传到临时区，再按文件 ID 保存分类。演示只在本地预览和调整分类，切换模式后会清空该模式的样例和选择结果。
 
-### 案例二：省市区，为什么要开关四次下拉
+</details>
+
+### 案例二：省市区
+
+**固定层级可用 Cascader 连续选择；搜索能力要和实际索引字段一致。**
+
+<RegionDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 2 的改进后演示截图](../static/img/blog/reduce-ops-02.jpg)
 
 #### 原始流程：四级独立下拉
 
@@ -277,16 +309,14 @@ export function UploadZone({ onFiles }: { onFiles: (files: File[]) => void }) {
 
 #### 改进方案：Cascader 级联选择
 
-下面的演示可以直接动手：改进前要点四个独立下拉框，改进后用 Cascader 一次展开连点四次。
 
-<RegionDemo />
 
-级联选择器的核心是**展开一次、连点四次、收起一次**：
+本例使用默认的点击展开方式：
 
-1. 点击 Cascader 输入框 → 弹出浮层，同时展开「国家 / 省 / 市 / 区」四列
-2. 鼠标移到「中国」→ 右侧自动加载出省份列表
-3. 鼠标移到「浙江省」→ 右侧自动加载出城市列表
-4. 鼠标移到「杭州市」→ 右侧自动加载出区县列表
+1. 点击 Cascader 输入框，展开第一级
+2. 点击「中国」，显示省份列表
+3. 点击「浙江省」，显示城市列表
+4. 点击「杭州市」，显示区县列表
 5. 点击「西湖区」→ 浮层自动收起，值写入输入框
 
 从 8 次点击降到 5 次（1 次展开 + 4 次选择），而且切换国家时 Cascader 内部已经处理好了清空联动，不会再出现「国家换了、省市区还是旧的」这种脏数据。
@@ -344,7 +374,7 @@ export function RegionPicker({
       placeholder="请选择所在地区"
       // 关键：allowClear 让用户一键清空，比逐级返回上一级快
       allowClear
-      // 关键：showSearch 支持按拼音首字母 / 中文搜索，比如输入 "xh" 直接出西湖区
+      // 这里只按 label 搜索中文；拼音或首字母需要另外提供索引
       showSearch={{
         filter: (inputValue, path) =>
           path.some((option) =>
@@ -363,12 +393,12 @@ export function RegionPicker({
 三个参数决定了它到底「省不省事」：
 
 - **`allowClear`**：一键清空，比逐级返回上一级快得多。
-- **`showSearch`**：用户知道「西湖区」，但在四级列表里翻要找半天。开了搜索，输入 `xihu` 或 `xh` 直接定位。
+- **`showSearch`**：用户知道「西湖区」，但在四级列表里翻要找半天。下面的 filter 只匹配中文 label，例如输入“西湖”；拼音搜索需要另外准备拼音或首字母字段。
 - **`changeOnSelect`**：很多场景只需要到省，开了这个就不用为了提交而硬选一个区县。
 
 #### 什么时候不要用 Cascader
 
-Cascader 适合**层级固定、选项总量不大**的场景。如果是「省 → 市 → 区县」这种十万条级别的数据，一次性全量塞进 `options` 会卡。这时应该改用**异步加载**：
+Cascader 适合**层级固定、选项总量不大**的场景。选项数量大或包含门店、组织等动态数据时，全量加载可能增加等待和渲染成本。这时应该改用**异步加载**：
 
 <details>
 <summary>查看代码</summary>
@@ -382,7 +412,7 @@ Cascader 适合**层级固定、选项总量不大**的场景。如果是「省 
     return fetchRegions(parent.value).then((children) => {
       parent.children = children;
       // 触发组件重新渲染
-      setOptions([...options]);
+      setAsyncOptions((current) => [...current]);
     });
   }}
 />
@@ -392,7 +422,20 @@ Cascader 适合**层级固定、选项总量不大**的场景。如果是「省 
 
 如果层级超过四级，或者每一级的选项有几百个，Cascader 的浮层会宽到溢出屏幕，这时反而应该回到独立下拉，配合**默认值**和**记住上次选择**来减少操作。
 
-### 案例三：长表单保存按钮，为什么总要滚到顶部或底部
+</details>
+
+### 案例三：长表单保存按钮
+
+**让保存按钮在需要时可达，先用正确的滚动容器和 CSS，再处理吸附状态。**
+
+<StickyDemo />
+
+<StickyFilterDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 3 的改进后演示截图](../static/img/blog/reduce-ops-03.jpg)
 
 #### 原始流程：滚动找按钮
 
@@ -403,13 +446,11 @@ Cascader 适合**层级固定、选项总量不大**的场景。如果是「省 
 3. 手动滚动到顶部（或底部）
 4. 点击保存
 
-问题在于：**保存按钮的位置是固定的，但用户的视线是流动的**。滚到顶部要点一次「回到顶部」，滚到底部要点一次「到底部」，加上等待滚动动画的时间，一次保存要多花 3-5 秒。
+问题在于：**保存按钮的位置是固定的，但用户的视线是流动的**。用户需要先找回按钮的位置。耗时与页面长度、滚动方式有关，应该在具体任务中测量。
 
 #### 改进方案：位置感知的吸附按钮
 
-下面的演示可以直接动手：在可滚动区域里往下滚，观察改进前按钮始终在底部够不着、改进后按钮自动吸底。
 
-<StickyDemo />
 
 核心思路：**按钮始终在用户视线内，但不抢占本来的位置**。
 
@@ -425,49 +466,29 @@ Cascader 适合**层级固定、选项总量不大**的场景。如果是「省 
 <summary>查看代码</summary>
 
 ```tsx
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 
 type StickyPosition = 'top' | 'bottom' | 'none';
 
-/**
- * 观察锚点是否进入可视区域，决定按钮的吸附状态。
- * - anchor 在顶部：滚出视野时吸顶，回到视野时正常展示
- * - anchor 在底部：滚出视野时吸底，回到视野时正常展示
- */
-export function useStickyAction(anchorRef: React.RefObject<HTMLElement>) {
+export function useStickyAction(
+  anchorRef: RefObject<HTMLElement | null>,
+  edge: 'top' | 'bottom',
+) {
   const [position, setPosition] = useState<StickyPosition>('none');
-
   useEffect(() => {
     const anchor = anchorRef.current;
     if (!anchor) return;
-
-    // 找到按钮原本所在的容器，判断它在顶部还是底部
-    const rect = anchor.getBoundingClientRect();
-    const viewportHeight = window.innerHeight;
-    // 如果按钮中心点在屏幕上半部分，认为它是「顶部按钮」
-    const anchorSide: 'top' | 'bottom' =
-      rect.top + rect.height / 2 < viewportHeight / 2 ? 'top' : 'bottom';
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        // 锚点完全进入可视区域：按钮正常展示
-        if (entry.isIntersecting && entry.intersectionRatio > 0.9) {
-          setPosition('none');
-          return;
-        }
-        // 锚点完全离开可视区域：根据锚点原本位置吸附
-        setPosition(anchorSide);
-      },
-      {
-        // root 用默认值（视口），如果有独立滚动容器要传进来
-        threshold: [0, 0.9],
-      },
-    );
-
+    const observer = new IntersectionObserver(([entry]) => {
+      const top = entry.rootBounds?.top ?? 0;
+      const bottom = entry.rootBounds?.bottom ?? window.innerHeight;
+      const outside = edge === 'top'
+        ? entry.boundingClientRect.bottom <= top
+        : entry.boundingClientRect.top >= bottom;
+      setPosition(outside ? edge : 'none');
+    }, { threshold: [0, 1] });
     observer.observe(anchor);
     return () => observer.disconnect();
-  }, [anchorRef]);
-
+  }, [anchorRef, edge]);
   return position;
 }
 ```
@@ -481,41 +502,20 @@ export function useStickyAction(anchorRef: React.RefObject<HTMLElement>) {
 
 ```tsx
 export function LongForm() {
-  const topAnchorRef = useRef<HTMLDivElement>(null);
-  const bottomAnchorRef = useRef<HTMLDivElement>(null);
-  const topSticky = useStickyAction(topAnchorRef);
-  const bottomSticky = useStickyAction(bottomAnchorRef);
-
-  return (
-    <div style={{ maxWidth: 720, margin: '0 auto', padding: 24 }}>
-      {/* 顶部操作栏：原始位置在文档流顶部 */}
-      <div ref={topAnchorRef} style={{ marginBottom: 24 }}>
-        <FormBar
-          sticky={topSticky === 'top'}
-          position="top"
-          onSave={handleSave}
-        />
-      </div>
-
-      {/* 30 个表单字段 */}
-      <FormFields />
-
-      {/* 底部操作栏：原始位置在文档流底部 */}
-      <div ref={bottomAnchorRef} style={{ marginTop: 24 }}>
-        <FormBar
-          sticky={bottomSticky === 'bottom'}
-          position="bottom"
-          onSave={handleSave}
-        />
-      </div>
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const position = useStickyAction(anchorRef, 'bottom');
+  return <div>
+    <FormFields />
+    <div ref={anchorRef} style={{ minHeight: 56 }}>
+      <FormBar sticky={position === 'bottom'} position="bottom" onSave={handleSave} />
     </div>
-  );
+  </div>;
 }
 ```
 
 </details>
 
-`FormBar` 的样式根据 `sticky` 和 `position` 切换：
+这段用一个底部操作栏，锚点保留 56px 空间。`FormFields` 和 `handleSave` 由业务实现；操作栏高度变化时需同步占位高度。`FormBar` 的样式根据 `sticky` 和 `position` 切换：
 
 <details>
 <summary>查看代码</summary>
@@ -573,8 +573,8 @@ function FormBar({
 
 #### 几个容易踩的坑
 
-- **不要用 `position: sticky` 单独解决**：`sticky` 只能在「父容器范围内」吸附，长表单的父容器就是整个页面，效果和预期一样。但它无法区分「我是顶部按钮还是底部按钮」——所有按钮都会同时吸附。
-- **用 `IntersectionObserver` 而不是 `scroll` 事件**：scroll 事件触发频率高，需要节流，而且每次滚动都要手动算按钮位置。`IntersectionObserver` 只在锚点进入/离开时回调，性能好得多。
+- **先评估纯 CSS**：顶部用 `top`，底部用 `bottom`，`position: sticky` 可以分别约束。需要“原位、吸附、隐藏”等状态时，再增加锚点判断。
+- **明确滚动容器**：上面的 Hook 观察视口；独立滚动区域要传入对应 root。Observer 可减少持续测量，但仍应按真实页面检查布局和回调开销。
 - **吸附时要保留占位空间**：按钮从文档流切换到 `fixed` 定位后，如果不留占位，页面内容会突然上移/下移，造成跳动。一个简单办法是：吸附时给原来的锚点位置一个等高度的占位 `div`。
 - **不要两个按钮同时吸附**：如果顶部和底部按钮同时吸附，屏幕上下各一个，反而分散注意力。通常做法是**只让底部按钮吸底**，或者根据滚动方向决定吸附哪一个。
 
@@ -584,9 +584,7 @@ function FormBar({
 
 **改进方案：筛选条吸顶**。筛选条本来在文档流里，当它滚出初始位置时，自动吸附到滚动容器顶部，带个底色和边框，告诉用户「我还在」。用户随时可以点下拉切换条件，不用滚回去。
 
-下面的演示可以直接动手：改进前筛选条在顶部，往下滚就看不见；改进后筛选条吸顶，滚出去后吸附在容器顶部。
 
-<StickyFilterDemo />
 
 核心实现和保存按钮吸附是同一套思路：
 
@@ -594,57 +592,22 @@ function FormBar({
 <summary>查看代码</summary>
 
 ```tsx
-import { useEffect, useRef, useState } from 'react'
-
 function FilterBar() {
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const sentinelRef = useRef<HTMLDivElement>(null)
-  const [sticky, setSticky] = useState(false)
-
-  useEffect(() => {
-    const root = scrollRef.current
-    const sentinel = sentinelRef.current
-    if (!root || !sentinel) return
-
-    const measure = () => {
-      const rootRect = root.getBoundingClientRect()
-      const sentinelRect = sentinel.getBoundingClientRect()
-      // 哨兵滚出可视区顶部，说明筛选条已经离开原位，需要吸附
-      setSticky(sentinelRect.bottom < rootRect.top)
-    }
-
-    root.addEventListener('scroll', measure, { passive: true })
-    measure()
-    return () => root.removeEventListener('scroll', measure)
-  }, [])
-
   return (
-    <>
-      {/* 筛选条：吸附时 position: sticky + top:0 */}
-      <div
-        style={{
-          position: sticky ? 'sticky' : 'relative',
-          top: 0,
-          zIndex: 10,
-          background: '#fff',
-          borderBottom: sticky ? '1px solid #f0f0f0' : 'none',
-        }}
-      >
-        {/* 三个下拉筛选 */}
+    <div style={{ height: 240, overflow: 'auto' }}>
+      <div style={{ position: 'sticky', top: 0, zIndex: 1, background: '#fff' }}>
+        {/* 把筛选控件放在同一个滚动容器内 */}
+        <FilterControls />
       </div>
-      <div ref={scrollRef} style={{ height: 240, overflow: 'auto' }}>
-        {/* 哨兵：标记筛选条原本的位置 */}
-        <div ref={sentinelRef} style={{ height: 1 }} />
-        {/* 列表内容 */}
-      </div>
-    </>
-  )
+      <ProductList />
+    </div>
+  );
 }
 ```
 
 </details>
 
-和保存按钮吸附的区别：保存按钮是「离开就吸附回底部」，筛选条是「离开就吸附回顶部」。用同一个哨兵元素 + `getBoundingClientRect` 比较，方向反一下而已。移动端尤其重要——屏幕小，列表一滚就是半屏，筛选条不吸顶用户基本找不到回去的路。
+这里的关键是筛选条和商品列表处于同一个滚动容器，`FilterControls`、`ProductList` 分别代表业务组件。若筛选条一直放在滚动区域外，它本来就不会随列表滚走，无法用来演示“普通头部和吸顶”的区别。
 
 #### 什么时候不要用
 
@@ -654,7 +617,18 @@ function FilterBar() {
 
 本站之前有一篇更详细的[吸底操作栏三态布局](./2026-09-20-crud-beyond-sticky-actions-three-states.md)，讲了 hidden / sticky / inline 三种状态的判定逻辑，以及 `fixed` 的包含块问题，可以配合这篇一起看。
 
-### 案例四：高频字段快改，为什么要开抽屉
+</details>
+
+### 案例四：高频字段快改
+
+**给高频枚举字段加快捷修改入口，完整编辑和失败恢复仍保留。**
+
+<InlineDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 4 的改进后演示截图](../static/img/blog/reduce-ops-04.jpg)
 
 #### 原始流程：列表 → 编辑按钮 → 抽屉 → 保存 → 关闭
 
@@ -666,30 +640,28 @@ function FilterBar() {
 4. 点击「保存」
 5. 关闭抽屉
 
-5 次点击。但问题是：用户 80% 的场景只是改个状态，却要把整个抽屉打开、改完再关。
+如果高频操作只是改状态，完整抽屉会让用户反复打开相同字段。先从操作记录确认哪些字段值得提供快捷入口。
 
 #### 为什么不用行内编辑
 
-最初想的方案是行内编辑：把状态、电话这些字段直接变成可编辑控件。但实操下来问题很多：
+把整张表格变成编辑控件时，需要额外处理：
 
 - 表格从「数据展示」变成「表单矩阵」，列宽要重新设计
-- 分页、虚拟滚动都要适配每个单元格的编辑态
+- 分页、虚拟滚动都要适配单元格的编辑态
 - 每个单元格的 dirty 状态、保存按钮、loading 态都要管，表格复杂度暴涨
 
-行内编辑只适合「行数少、字段少、没有分页」的简单场景，不应该作为通用方案。
+分页和虚拟滚动并不排斥行内编辑；需要按记录 ID 保存草稿，并明确翻页、卸载和失败时如何处理。这里只对一个枚举字段提供快捷入口。
 
 #### 改进方案：表格保持纯展示，高频字段加 Popover 快改
 
 思路是：**不动表格本身的结构，只在最常改的那个字段上叠加一层轻量编辑**。
 
-- 表格列还是普通展示，分页、列宽、虚拟滚动完全不受影响
+- 表格列还是普通展示，分页逻辑可沿用，但浮层挂载、滚动关闭和行卸载仍要验证
 - 只有「状态」这类枚举型高频字段，点击标签弹出 Popover 浮层
 - Popover 里列出所有可选状态，点一下立即保存，浮层自动关闭
 - 其它字段（电话、备注等）还是走「更多字段」抽屉
 
-下面的演示可以直接动手：改进前每次改状态都要开抽屉；改进后直接点状态标签，在 Popover 里选完即存。
 
-<InlineDemo />
 
 关键实现点：
 
@@ -697,6 +669,7 @@ function FilterBar() {
 <summary>查看代码</summary>
 
 ```tsx
+import { useState } from 'react';
 import { Popover, Tag, Button, Space, message } from 'antd';
 
 const STATUS_OPTIONS = [
@@ -705,48 +678,49 @@ const STATUS_OPTIONS = [
   { value: 'closed', label: '已成交', color: 'green' },
 ];
 
-// 在表格列定义里，状态列这样渲染
-const columns = [
-  { title: '姓名', dataIndex: 'name' },
-  {
-    title: '状态',
-    dataIndex: 'status',
-    render: (status: string, row: Customer) => (
-      <Popover
-        trigger="click"
-        placement="bottomLeft"
-        content={
-          <Space direction="vertical" size={4}>
-            {STATUS_OPTIONS.map((opt) => (
-              <Button
-                key={opt.value}
-                size="small"
-                type={opt.value === status ? 'primary' : 'text'}
-                onClick={() => handleQuickStatus(row, opt.value)}
-              >
-                {opt.label}
-              </Button>
-            ))}
-          </Space>
-        }
-      >
-        <Tag color={statusColor(status)} style={{ cursor: 'pointer' }}>
-          {statusLabel(status)} ✎
-        </Tag>
-      </Popover>
-    ),
-  },
-  // 其它字段保持普通渲染
-];
+// 父组件负责调用接口，并在成功后更新表格数据中的 value。
+export function StatusCell({ value, onSave }: {
+  value: string;
+  onSave: (next: string) => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const current = STATUS_OPTIONS.find((item) => item.value === value);
+  const save = async (next: string) => {
+    setSaving(true);
+    try {
+      await onSave(next);
+      setOpen(false);
+    } catch {
+      message.error('保存失败，请重试');
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <Popover open={open} onOpenChange={setOpen} trigger="click"
+      placement="bottomLeft" content={
+        <Space direction="vertical" size={4}>
+          {STATUS_OPTIONS.map((option) => (
+            <Button key={option.value} disabled={saving}
+              type={option.value === value ? 'primary' : 'text'}
+              onClick={() => save(option.value)}>{option.label}</Button>
+          ))}
+        </Space>
+      }>
+      <Button type="link"><Tag color={current?.color}>{current?.label ?? value} ✎</Tag></Button>
+    </Popover>
+  );
+}
 ```
 
 </details>
 
 关键设计：
 
-- **表格 DOM 结构不变**：还是普通的 Table + 列渲染，只是在状态列外面包了一层 Popover。分页、虚拟滚动、列宽算法完全不受影响。
+- **表格 DOM 结构不变**：还是普通的 Table + 列渲染，只是在状态列外面包了一层 Popover。分页逻辑可沿用；使用虚拟滚动时要另外处理行卸载与浮层定位。
 - **只对枚举型高频字段做**：状态、等级、是否启用这类「选一个值」的字段适合 Popover。电话、备注这种自由输入的还是走抽屉。
-- **选完立即保存**：Popover 里点完选项就调接口、关浮层，不需要再点一次「保存」。
+- **选完立即保存**：下文省略了请求状态；实际接入时要防止重复提交，等待接口成功后再关闭。失败时保留原值或明确回滚。
 - **保留完整编辑入口**：表格里加一个「更多字段」按钮，点了还是开抽屉改全部字段。Popover 是快捷方式，不是替代完整编辑。
 
 #### 什么时候不要用
@@ -755,7 +729,18 @@ const columns = [
 - 改状态有复杂联动（比如改状态要弹原因框）：Popover 太轻，承载不了，还是走完整流程。
 - 字段改得并不频繁：为低频功能加 Popover，反而增加理解成本。
 
-### 案例五：批量操作，为什么要逐条处理
+</details>
+
+### 案例五：批量操作
+
+**批量操作集中核对对象、数量和结果，Shift 范围选择只基于当前排序。**
+
+<BatchDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 5 的改进后演示截图](../static/img/blog/reduce-ops-05.jpg)
 
 #### 原始流程：逐条删除
 
@@ -765,19 +750,17 @@ const columns = [
 2. 勾选第二条 → 点击「删除」→ 确认弹窗 → 确定
 3. …重复 5 次
 
-5 条数据 = 15 次点击 + 5 次确认弹窗。用户会疯。
+逐条删除会反复出现确认弹窗；批量处理可以把对象和数量集中核对。
 
 #### 改进方案：批量勾选 + 批量删除
 
-下面的演示可以直接动手：改进前每条都要点删除确认；改进后勾选多条（试试按住 Shift 连选）一次批量删除。
 
-<BatchDemo />
 
 1. 勾选第一条 → 勾选第二条 → … → 勾选第五条（5 次点击）
 2. 点击顶部「批量删除」按钮（1 次）
 3. 确认弹窗显示「将删除 5 条记录」→ 确定（1 次）
 
-7 次点击完成，比 15 次省一半。
+这条路径共 7 次点击。与逐条处理比较时，要统一是否把勾选和确认计入统计。
 
 <details>
 <summary>查看代码</summary>
@@ -829,7 +812,7 @@ export function BatchActionBar({
 
 - **顶部操作栏只在有选中时出现**：没选中时隐藏，不占空间。
 - **确认弹窗显示具体数量**：「将删除 5 条记录」比「确定要删除吗」更具体，用户不会误操作。
-- **批量操作和单条操作共享同一套接口**：后端写一个 `DELETE /api/customers/batch`，接收 `ids: string[]`，不要为批量单独写一套逻辑。
+- **复用权限和业务校验**：批量入口可以接收 ID 集合，但要返回成功项、失败项及原因；接口可单独设计，底层规则保持一致。
 
 #### 进阶：Shift 连续勾选
 
@@ -837,7 +820,7 @@ export function BatchActionBar({
 
 1. 点击第 20 条（1 次）
 2. 按住 Shift，点击第 50 条（1 次）
-3. 中间 30 条自动全部选中
+3. 第 20 到第 50 条共 31 条进入选中范围
 
 从 31 次点击降到 2 次。
 
@@ -910,7 +893,7 @@ export function CustomerTable({ customers }: { customers: Customer[] }) {
 
 - **用 `onClick` 而不是 `onChange`**：因为 `event.shiftKey` 只在 `onClick` 里能拿到，`onChange` 事件里没有 `shiftKey`。
 - **`lastCheckedIndexRef` 用 ref 不用 state**：这是「用户上次操作」的临时标记，不需要触发重渲染，用 ref 存更合适。
-- **索引要和当前列表顺序一致**：Shift 连续勾选是基于「列表上的位置」，不是基于数据本身。如果列表排序变了，要重新计算索引。
+- **索引要和当前列表顺序一致**：Shift 连续勾选是基于「列表上的位置」，不是基于数据本身。排序、筛选或分页变化时清除旧锚点，避免索引落到另一条记录上。
 - **已选中的项在 Shift 勾选时保持选中**：上面的实现是 `add`，不是 `replace`，这样用户可以在已选中的基础上，用 Shift 追加选中范围。
 
 #### 什么时候不要用
@@ -919,7 +902,18 @@ export function CustomerTable({ customers }: { customers: Customer[] }) {
 - 数据量小（只有 2-3 条）：批量操作的 UI 成本高于逐条操作。
 - 列表有分页：Shift 连续勾选只在当前页有效，跨页连续勾选要单独设计（通常配合「跨页全选」开关）。
 
-### 案例六：表单自动保存，为什么要手动点保存
+</details>
+
+### 案例六：表单自动保存
+
+**草稿自动保存用于减少丢失输入；展示保存状态，也保留手动提交和失败提示。**
+
+<AutoSaveDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 6 的改进后演示截图](../static/img/blog/reduce-ops-06.jpg)
 
 #### 原始流程：填完 → 点保存 → 误关页面 → 白填了
 
@@ -929,53 +923,58 @@ export function CustomerTable({ customers }: { customers: Customer[] }) {
 
 #### 改进方案：草稿自动保存
 
-下面的演示可以直接动手：改进前要手动点保存；改进后输入停顿 800ms 自动存草稿，刷新页面（重新打开此 demo）能看到草稿回填。
 
-<AutoSaveDemo />
 
-不用用户点保存，系统每隔 30 秒自动把当前表单内容存到草稿。用户随时关掉页面，下次打开还能接着填。
+演示在输入停顿 800ms 后保存本地草稿。下面的独立示例还增加最长 30 秒的保存间隔；持续输入时，这个定时器不会被每次输入重置。
 
 <details>
 <summary>查看代码</summary>
 
 ```tsx
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+
+type Draft = Record<string, string>;
 
 export function useAutoSaveDraft(
-  formValues: Record<string, unknown>,
+  values: Draft,
   draftKey: string,
-  intervalMs = 30000,
+  enabled: boolean,
+  onError: (error: unknown) => void,
 ) {
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const latest = useRef(values);
+  latest.current = values;
+  const save = useCallback(() => {
+    try {
+      if (Object.values(latest.current).every((value) => value === '')) {
+        localStorage.removeItem(draftKey);
+      } else {
+        localStorage.setItem(draftKey, JSON.stringify(latest.current));
+      }
+    } catch (error) {
+      onError(error);
+    }
+  }, [draftKey, onError]);
 
   useEffect(() => {
-    // 防抖：用户输入时不立即保存，停顿 1 秒后再存
-    clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      localStorage.setItem(draftKey, JSON.stringify(formValues));
-    }, 1000);
+    if (!enabled) return;
+    const timer = setTimeout(save, 800);
+    return () => clearTimeout(timer);
+  }, [values, enabled, save]);
 
-    // 定时：不管用户有没有停顿，每隔 30 秒存一次
-    clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      localStorage.setItem(draftKey, JSON.stringify(formValues));
-    }, intervalMs);
-
+  useEffect(() => {
+    if (!enabled) return;
+    const timer = setInterval(save, 30_000);
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') save();
+    };
+    document.addEventListener('visibilitychange', onHidden);
+    window.addEventListener('pagehide', save);
     return () => {
-      clearTimeout(timerRef.current);
-      clearTimeout(debounceRef.current);
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onHidden);
+      window.removeEventListener('pagehide', save);
     };
-  }, [formValues, draftKey, intervalMs]);
-
-  // 页面卸载前最后存一次
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      localStorage.setItem(draftKey, JSON.stringify(formValues));
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [formValues, draftKey]);
+  }, [enabled, save]);
 }
 ```
 
@@ -987,22 +986,47 @@ export function useAutoSaveDraft(
 <summary>查看代码</summary>
 
 ```tsx
-export function LongForm() {
-  const [formValues, setFormValues] = useState(() => {
-    // 初始化时读取草稿
-    const draft = localStorage.getItem('customer-form-draft');
-    return draft ? JSON.parse(draft) : {};
-  });
+import { useCallback, useEffect, useState } from 'react';
+import { Button, Input, message } from 'antd';
 
-  useAutoSaveDraft(formValues, 'customer-form-draft');
+export function DraftForm({ saveForm }: {
+  saveForm: (values: Record<string, string>) => Promise<void>;
+}) {
+  const [values, setValues] = useState({ name: '', note: '' });
+  const [ready, setReady] = useState(false);
+  const onStorageError = useCallback(() => {
+    message.error('本地草稿保存失败，请及时手动保存');
+  }, []);
 
-  // 用户点击「提交」时，清除草稿
-  const handleSubmit = async () => {
-    await saveForm(formValues);
-    localStorage.removeItem('customer-form-draft');
+  useEffect(() => {
+    try {
+      const draft = JSON.parse(localStorage.getItem('customer-form-draft') || '{}');
+      setValues({
+        name: typeof draft?.name === 'string' ? draft.name : '',
+        note: typeof draft?.note === 'string' ? draft.note : '',
+      });
+    } catch {
+      message.warning('无法读取本地草稿');
+    }
+    setReady(true);
+  }, []);
+
+  useAutoSaveDraft(values, 'customer-form-draft', ready, onStorageError);
+  const submit = async () => {
+    try {
+      await saveForm(values);
+      setValues({ name: '', note: '' });
+    } catch {
+      message.error('提交失败，已保留当前输入');
+    }
   };
 
-  return <Form fields={formValues} onChange={setFormValues} />;
+  if (!ready) return <span>正在读取草稿</span>;
+  return <>
+    <Input value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} />
+    <Input.TextArea value={values.note} onChange={(e) => setValues({ ...values, note: e.target.value })} />
+    <Button onClick={submit}>提交</Button>
+  </>;
 }
 ```
 
@@ -1010,16 +1034,27 @@ export function LongForm() {
 
 关键设计：
 
-- **防抖 + 定时双保险**：防抖保证用户输入时不频繁写 localStorage，定时保证就算用户一直不停输入，也不会丢超过 30 秒的数据。
+- **防抖 + 定时双保险**：防抖保证用户输入时不频繁写 localStorage，定时保证持续输入时也会尝试保存；浏览器挂起定时器、存储失败或强制退出仍可能丢失最近修改。
 - **提交成功后清除草稿**：避免下次打开时读到旧数据。
-- **`beforeunload` 兜底**：页面关闭前最后存一次。
+- **页面隐藏时再尝试保存**：`visibilitychange` 与 `pagehide` 只能补充日常保存，不能保证进程被强制终止前一定执行。参见 [MDN 生命周期说明](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event)。
 
 #### 什么时候不要用
 
-- 表单有敏感数据（身份证、银行卡）：不能存到 localStorage，要存到服务端草稿接口，并且加密。
-- 表单字段超过 100 个：localStorage 有 5MB 限制，要考虑 IndexedDB 或服务端存储。
+- 表单有敏感数据（身份证、银行卡）：不能存到 localStorage，先评估是否需要保存；确需保存时使用受控的服务端草稿，并做好访问控制和保留期限。
+- 数据量大或有附件：按实际序列化大小和浏览器配额评估 IndexedDB 或服务端草稿，不以字段个数判断。
 
-### 案例七：粘贴即识别，为什么要手输身份证号
+</details>
+
+### 案例七：粘贴即识别
+
+**先提取用户粘贴的候选值，再校验格式；校验位正确不代表证件真实有效。**
+
+<IdCardDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 7 的改进后演示截图](../static/img/blog/reduce-ops-07.jpg)
 
 #### 原始流程：复制身份证号 → 粘贴 → 手动去掉空格 → 手动校验格式
 
@@ -1032,9 +1067,7 @@ export function LongForm() {
 
 #### 改进方案：粘贴即识别，自动清洗 + 自动校验
 
-下面的演示可以直接动手：点「模拟粘贴脏数据」按钮，改进前内容原样进框，改进后自动清洗出 18 位身份证号并校验。
 
-<IdCardDemo />
 
 粘贴进来的内容，自动清洗、自动校验、自动提示错误。
 
@@ -1107,7 +1140,18 @@ function isValidIdCard(id: string): boolean {
 - 输入框是给用户手输的：粘贴识别只是增强，不能替代手动输入。
 - 业务规则复杂：比如护照号、港澳台通行证号，清洗规则各不相同，要单独写识别逻辑。
 
-### 案例八：常用选项平铺选取，为什么所有选项都要塞进下拉框
+</details>
+
+### 案例八：常用选项平铺选取
+
+**高频且少量的选项可以平铺，完整选项仍有清晰入口。**
+
+<SelectQuickDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 8 的改进后演示截图](../static/img/blog/reduce-ops-08.jpg)
 
 #### 原始流程：下拉框 → 展开 → 选取 → 收起
 
@@ -1116,7 +1160,7 @@ function isValidIdCard(id: string): boolean {
 1. 点击下拉框 → 展开
 2. 点选「男」或「女」→ 自动收起
 
-3 次操作。但性别只有两个常用选项，完全没必要藏在下拉框里——展开那一步纯粹是浪费。
+本例是展开和选择两次点击，自动收起不是第三次点击。常用项较少时，平铺可以省去展开。
 
 不止性别，凡是「选项少、高频选」的字段都有这个问题：是否启用、优先级（高/中/低）、是否需要通知。统统用下拉框，每次都要展开、选、收起。
 
@@ -1124,9 +1168,7 @@ function isValidIdCard(id: string): boolean {
 
 思路是：**把高频选项直接列出来，点一下就选；低频选项才收进下拉框**。
 
-下面的演示可以直接动手：改进前是普通下拉框；改进后「男 / 女」直接平铺成可点标签，「未知 / 其它」收进「更多」下拉。
 
-<SelectQuickDemo />
 
 关键实现点：
 
@@ -1181,10 +1223,10 @@ export function GenderSelect({
 
 关键设计：
 
-- **高频项平铺成可点标签**：用 `Tag.CheckableTag`，点一下即选中，再点取消。不需要展开、不需要收起。
+- **高频项平铺成可点标签**：用 `Tag.CheckableTag`，示例按单选处理，再点已选项仍保持选中；需要可取消时，显式处理 `checked` 参数。不需要展开、不需要收起。
 - **冷门项收进「更多」下拉**：不是所有选项都平铺，只有高频的两三个。选项多的（10 个以上）还是用下拉或 Cascader。
 - **单选场景用 CheckableTag**：一组标签同一时间只有一个被选中，行为和 radio 一致。如果是多选（比如「兴趣标签」），直接用 `CheckableTag` 多选即可。
-- **如何判断哪些算高频**：看数据。如果「男 / 女」占了 95% 的选择量，就平铺；剩下 5% 的「未知 / 其它」收进下拉。数据不够时，先按业务常识分，再根据埋点调整。
+- **如何判断哪些算高频**：看数据。按业务定义和实际选项使用频率决定，不预设百分比。数据不够时，先按业务常识分，再根据埋点调整。
 
 #### 什么时候不要用
 
@@ -1192,7 +1234,18 @@ export function GenderSelect({
 - 选项总数很多（比如 50 个城市）：平铺不了，还是得用下拉或带搜索的 Select。
 - 选项会动态增长（用户可以自定义新增）：平铺不好维护，下拉更合适。
 
-### 案例九：列表搜索布局，为什么所有筛选条件都要堆在顶部
+</details>
+
+### 案例九：列表搜索布局
+
+**常用筛选直接展示，低频条件收起，两处读写同一套查询状态。**
+
+<SearchLayoutDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 9 的改进后演示截图](../static/img/blog/reduce-ops-09.jpg)
 
 #### 原始流程：顶部一大坨筛选表单 → 点搜索
 
@@ -1202,7 +1255,7 @@ export function GenderSelect({
 - 用户每次都要滚动找到自己要改的那个条件，填完点「搜索」
 - 改一个条件要重新点一次搜索
 
-问题是：90% 的用户 90% 的时间只在用两个条件——「指派给我的」「状态是待处理的」。剩下 10 个筛选条件摊在顶部，把列表压得只剩半屏。
+如果用户反复使用“指派给我的”“待处理”等条件，可以把它们独立展示；其余筛选仍保留完整入口。高频条件应根据实际任务和使用记录选择。
 
 #### 改进方案：左侧可折叠高级筛选 + 右侧顶部快捷标签
 
@@ -1211,9 +1264,7 @@ export function GenderSelect({
 - **右侧顶部**：放最高频的快捷条件，做成可点标签（`Tag.CheckableTag`），点一下即筛，不用点搜索
 - **左侧**：放低频的高级筛选，默认折叠成一条窄栏，需要时点展开
 
-下面的演示可以直接动手：改进前是顶部一大坨筛选表单；改进后右侧顶部有「指派给我的」「状态：待处理」快捷标签，左侧默认折叠，需要时点「高级筛选」展开。
 
-<SearchLayoutDemo />
 
 关键实现点：
 
@@ -1253,7 +1304,7 @@ export function SearchLayout() {
         </Button>
         {panelOpen && (
           <Space direction="vertical">
-            <Input placeholder="关键词" value={keyword} onChange={...} />
+            <Input placeholder="关键词" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
             {/* 选项少的字段直接平铺标签，不用下拉框（见案例八） */}
             <div>
               <div>状态</div>
@@ -1341,27 +1392,36 @@ export function SearchLayout() {
 - 所有条件都高频使用：用户每次都要改全部条件，折叠反而多一步展开操作。
 - 移动端：左侧折叠面板在窄屏上不好用，应该改成顶部抽屉式筛选。
 
-### 案例十：数字输入效率，为什么非要用户自己算
+</details>
+
+### 案例十：数字输入效率
+
+**范围调整和精确输入并存，计算结果实时展示；金额精度由业务约定。**
+
+<NumberInputDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 10 的改进后演示截图](../static/img/blog/reduce-ops-10.jpg)
 
 #### 原始流程：纯文本框 → 手动敲 → 自己算结果
 
-后台系统里数字输入框到处都是：价格、折扣率、库存数量、进度百分比、温度阈值。但几乎都是一个光秃秃的文本框：
+价格、折扣率和阈值类字段，可以同时提供精确输入和范围调整：
 
 - 用户得自己想范围：价格是填 299 还是 300？折扣是 8 折还是 8.5 折？
-- 用户得手动敲数字：选中、删除、输入，键盘操作比鼠标慢
+- 用户得手动敲数字：选中、删除、输入，输入与滑动各有适用场景
 - 用户得自己算结果：原价 299、8.5 折是多少？用户得拿计算器算，或者保存后看了才知道
 
-#### 改进方案：滑块选范围 + 加减按钮微调 + 归一化实时显示
+#### 改进方案：滑块选范围 + 加减按钮微调 + 计算结果实时显示
 
 三种手段组合用：
 
-- **滑块（Slider）**：快速定位大致范围。价格 0-1000 拖一下就到 300 附近，比手动敲快
-- **加减按钮**：微调。滑块拖到 290，点两下「+」到 300，比精确输入方便
-- **归一化显示**：实时展示计算结果。原价、折扣、折后价同时显示，用户不用自己算
+- **滑块（Slider）**：快速定位大致范围。有明确范围时可先拖到大致位置，再精确输入
+- **加减按钮**：微调。滑块拖到 290，点一次「+」到 300，适合按固定步长调整
+- **计算结果显示**：实时展示计算结果。原价、折扣、折后价同时显示，用户不用自己算
 
-下面的演示可以直接动手：改进前是两个光秃秃的文本框；改进后价格和折扣都有滑块 + 加减按钮组合，底部实时显示折后价。
 
-<NumberInputDemo />
 
 关键实现点：
 
@@ -1376,13 +1436,13 @@ import { MinusOutlined, PlusOutlined } from '@ant-design/icons'
 export function PriceInput() {
   const [price, setPrice] = useState(299)
   const [discount, setDiscount] = useState(8.5)
-  const finalPrice = Math.round(price * (discount / 10))
+  const finalPrice = (price * (discount / 10)).toFixed(2)
 
   return (
     <Space direction="vertical" size={20}>
       {/* 滑块 + 加减按钮 + 输入框 */}
       <Space>
-        <Slider min={0} max={1000} step={10} value={price} onChange={setPrice} />
+        <Slider min={0} max={1000} step={1} value={price} onChange={setPrice} />
         <Space.Compact>
           <Button icon={<MinusOutlined />} onClick={() => setPrice(Math.max(0, price - 10))} />
           <Input
@@ -1397,11 +1457,11 @@ export function PriceInput() {
         </Space.Compact>
       </Space>
 
-      {/* 归一化实时显示 */}
+      {/* 计算结果实时显示 */}
       <Space size={24}>
         <Statistic title="原价" value={price} suffix="元" />
         <Statistic title="折扣" value={discount} suffix="折" />
-        <Statistic title="折后价" value={finalPrice} valueStyle={{ color: '#cf1322' }} />
+        <Statistic title="折后价" value={finalPrice} precision={2} suffix="元" valueStyle={{ color: '#cf1322' }} />
       </Space>
     </Space>
   )
@@ -1413,8 +1473,8 @@ export function PriceInput() {
 关键设计：
 
 - **滑块给范围，加减给微调**：滑块负责从 0 到 1000 快速定位，加减按钮负责 ±10 精调。两个配合覆盖了「大跨度选」和「小幅度调」两种需求。
-- **输入框保留作为兜底**：滑块和加减是主操作，但高级用户可能要精确输入 376.5。输入框保留在中间，和滑块、加减按钮实时联动。
-- **归一化显示是杀手锏**：用户不用心算「299 × 0.85 = ?」。底部实时显示原价、折扣、折后价，改任何一个都立刻看到结果。
+- **输入框保留作为兜底**：滑块和加减是主操作，但用户可能要精确输入 376。输入框保留在中间，和滑块、加减按钮实时联动。
+- **显示计算结果**：用户不用心算「299 × 0.85 = ?」。底部实时显示原价、折扣、折后价，修改价格后就能看到结果。
 - **边界处理**：加减按钮要 clamp 在 min/max 之间，输入框要过滤非数字字符，不能让用户输入负数或超出范围的值。
 
 #### 什么时候不要用
@@ -1423,7 +1483,18 @@ export function PriceInput() {
 - 精确小数（比如经纬度）：滑块和加减按钮的 step 不好设，直接用数字输入框。
 - 一次性大量输入（批量录入价格表）：滑块太慢，还是得用表格批量输入。
 
-### 案例十一：穿梭框批量选取，为什么已选项要挤在输入框里
+</details>
+
+### 案例十一：穿梭框批量选取
+
+**候选和已选分栏展示；大数据量另外设计分页或虚拟滚动。**
+
+<TransferDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 11 的改进后演示截图](../static/img/blog/reduce-ops-11.jpg)
 
 #### 原始流程：多选下拉框 → 已选项挤在输入框
 
@@ -1444,9 +1515,7 @@ export function PriceInput() {
 
 两个栏各自独立可视，候选和已选一目了然，不用在输入框那堆标签里翻找。
 
-下面的演示可以直接动手：改进前是多选下拉框，已选成员挤在输入框；改进后是穿梭框，左侧搜「成员」或「部门」勾选，右侧自动回显已选。
 
-<TransferDemo />
 
 关键实现点：
 
@@ -1502,10 +1571,10 @@ export function MemberTransfer() {
 
 关键设计：
 
-- **回显已选自动置顶**：`targetKeys` 直接就是已选集合。编辑场景下，把后端返回的已选 key 数组传进 `targetKeys`，穿梭框会自动把这些项渲染到右栏，不用手动处理「哪些要置顶」。
+- **回显已选到右栏**：`targetKeys` 直接就是已选集合。编辑场景下，把后端返回的已选 key 数组传进 `targetKeys`，穿梭框会自动把这些项渲染到右栏，不用手动处理「哪些要置顶」。
 - **搜索要覆盖多个字段**：`filterOption` 不能只搜标题，把部门、邮箱这些辅助字段也加进去。用户搜「部门 3」能把整个部门的人筛出来。
 - **两侧勾选状态独立**：`selectedKeys` 是左侧和右侧勾选的合集，穿梭框内部会区分哪些在左栏、哪些在右栏。不用自己分别维护。
-- **数据量大时虚拟滚动**：候选超过 200 个时，给 `listStyle` 或搭配虚拟列表，避免一次性渲染全部 DOM。
+- **数据量大时虚拟滚动**：候选很多时，可启用分页或自定义虚拟列表。`listStyle` 只改变样式，不会自动启用虚拟滚动。
 
 #### 什么时候不要用
 
@@ -1513,7 +1582,18 @@ export function MemberTransfer() {
 - 层级结构（比如树状权限）：穿梭框是平铺列表，树形结构要用 Tree + 穿梭框组合。
 - 只选一两个：用普通 Select 就行，穿梭框是给「多选 + 候选多」的场景准备的。
 
-### 案例十二：向导分步打标签，为什么所有问题要堆在一页
+</details>
+
+### 案例十二：向导分步打标签
+
+**长表单按任务分步，允许返回修改，并说明非必填项能否跳过。**
+
+<OnboardingTagDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 12 的改进后演示截图](../static/img/blog/reduce-ops-12.jpg)
 
 #### 原始流程：一整张注册表 → 所有字段堆满一页
 
@@ -1534,9 +1614,7 @@ export function MemberTransfer() {
 
 每步只问一类，标签直接平铺成可点的 `Tag.CheckableTag`，不用手输。顶部进度条告诉用户「还有几步」。
 
-下面的演示可以直接动手：改进前是一整张注册表；改进后是四步向导，每步点标签即选，选完点下一步。
 
-<OnboardingTagDemo />
 
 关键实现点：
 
@@ -1564,7 +1642,7 @@ export function Onboarding() {
   }
 
   const steps = [
-    { title: '基本信息', content: <Input placeholder="昵称" value={name} onChange={...} /> },
+    { title: '基本信息', content: <Input placeholder="昵称" value={name} onChange={(e) => setName(e.target.value)} /> },
     {
       title: '你的兴趣',
       content: (
@@ -1621,10 +1699,21 @@ export function Onboarding() {
 #### 什么时候不要用
 
 - 字段少于 3 个：向导反而多此一举，直接一页表单更快。
-- 字段之间有强联动（比如上一步选了「企业」下一步才显示企业字段）：向导天然适合这种分步显隐，但要注意状态传递。
+- 需要同时对照多个步骤的信息：分步会隐藏上下文，可保留摘要或允许返回修改。
 - 老用户回访：注册向导只对新用户有意义，老用户应该直接进系统，不要再强制走一遍。
 
-### 案例十三：弹窗轰炸，为什么非要用户点关闭
+</details>
+
+### 案例十三：弹窗轰炸
+
+**普通通知放进消息区，重要信息保持可见，轮播提供暂停和手动切换。**
+
+<NotificationBannerDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 13 的改进后演示截图](../static/img/blog/reduce-ops-13.jpg)
 
 #### 原始流程：多个弹窗接连弹出 → 用户不停点关闭
 
@@ -1641,14 +1730,12 @@ export function Onboarding() {
 把通知按重要性分三层，错落排开：
 
 - **第一排：固定宫格（不滚动）**：左侧「紧急公告」、右侧「帮助中心」。特别重要的不滚动、不自动消失，用户想看随时看。
-- **第二排：左右两个横向滚动 banner**：左边「促销活动」宫格轮播促销，右边「产品动态」宫格轮播新功能。每个宫格内 Swiper 横向自动轮播。
+- **第二排：左右两个横向滚动 banner**：左边「促销活动」宫格轮播促销，右边「产品动态」宫格轮播新功能。每个宫格内可手动滑动或点击圆点切换。
 - **第三排：一整排横向滚动 banner**：「系统通知」占满整行，轮播维护公告、密码策略等。横向滚动更醒目。
 
-这样运营加 10 条通知也不用再弹窗，直接分到对应宫格里自己横滚。
+通知按类别归档；重要且有截止时间的消息应常驻展示，避免被轮播隐藏。
 
-下面的演示可以直接动手：改进前点「模拟弹三个通知」看弹窗接连弹出；改进后是固定宫格 + 错落滚动 banner，不打断操作。
 
-<NotificationBannerDemo />
 
 关键实现点：
 
@@ -1657,7 +1744,7 @@ export function Onboarding() {
 
 ```tsx
 import { Swiper, SwiperSlide } from 'swiper/react'
-import { Autoplay, Pagination } from 'swiper/modules'
+import { Pagination } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/pagination'
 
@@ -1667,8 +1754,7 @@ function BannerGrid({ title, banners }) {
     <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid #f0f0f0' }}>
       <div style={{ padding: '8px 12px', background: '#fafafa', fontSize: 12 }}>{title}</div>
       <Swiper
-        modules={[Autoplay, Pagination]}
-        autoplay={{ delay: 2500, disableOnInteraction: false }}
+        modules={[Pagination]}
         pagination={{ clickable: true }}
         loop
         style={{ height: 60 }}
@@ -1709,7 +1795,7 @@ export function NoticeArea() {
 关键设计：
 
 - **宫格可自由组合扩展**：运营想加一类「培训课程」宫格，直接新增一组 banner 数据 + 一个 `BannerGrid` 实例，不用改其它宫格。固定宫格和滚动宫格的数量、位置都可以后台配置。
-- **弹窗只留给真正紧急的**：比如「账号异常，立即验证」这种不处理会出问题的，才用弹窗。其它一律走固定宫格或滚动 banner。
+- **弹窗只留给真正紧急的**：比如「账号异常，立即验证」这种不处理会出问题的，才用弹窗。其余通知按优先级使用静态消息区或消息中心；轮播需要暂停和手动切换入口。
 
 #### 什么时候不要用
 
@@ -1717,7 +1803,18 @@ export function NoticeArea() {
 - 只有一条通知：不用 Swiper，直接静态展示就行，轮播反而多余。
 - 用户量少、通知也少：金刚区加轮播是给「通知多但不紧急」的场景准备的，通知不多的系统直接用顶部通知条就够。
 
-### 案例十四：详情和编辑，为什么要分两个页面
+</details>
+
+### 案例十四：详情和编辑
+
+**详情和编辑共享数据时可以就地切换，取消编辑只丢弃草稿。**
+
+<DetailEditDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 14 的改进后演示截图](../static/img/blog/reduce-ops-14.jpg)
 
 #### 原始流程：列表操作栏「详情」「编辑」两个独立入口，分别跳到两个独立页面
 
@@ -1734,9 +1831,7 @@ export function NoticeArea() {
 
 详情页和编辑页合并成一个页面。列表操作栏不再分「详情」「编辑」两个按钮，点名称（或一个统一的「查看」入口）进入同一个页面。默认是查看模式（只读展示），点「编辑」按钮就地切到编辑模式（字段变成输入框），保存后切回查看模式。不跳转、不刷新、数据不丢。
 
-下面的演示可以直接动手：改进前列表操作栏有「详情」「编辑」两个独立按钮，分别跳到两个独立页面；改进后列表只留名称一个入口，进单页后用按钮切换查看/编辑。
 
-<DetailEditDemo />
 
 核心实现：
 
@@ -1818,23 +1913,32 @@ export function CustomerDetail() {
 
 - **详情页和编辑页字段差异极大**：详情页只展示几个关键字段，编辑页有几十个字段（比如审批详情 vs 审批表单）。这种情况下硬塞一个页面会让布局很臃肿，还是分页更清晰。
 - **编辑页有复杂联动或分步表单**：编辑本身就是个向导（案例十二），合并进详情页会让页面结构混乱。这种情况保留独立编辑页，但保存后能回到原来的列表位置（配合案例九的筛选条件记忆）。
-- **只读用户占多数**：如果 90% 的用户只是查看、不编辑，详情页保持纯展示更干净，编辑入口可以藏在「更多操作」里，不用常驻一个「编辑」按钮。
+- **只读用户占多数**：如果用户主要查看、很少编辑，详情页保持纯展示更干净，编辑入口可以藏在「更多操作」里，不用常驻一个「编辑」按钮。
 
-### 案例十五：表单校验，为什么要修一个错报一个错
+</details>
+
+### 案例十五：表单校验
+
+**一次展示可确认的校验结果，登录等场景避免泄露账号存在性。**
+
+<ValidateAllDemo />
+
+<details>
+<summary>截图、实现与适用范围</summary>
+
+![案例 15 的改进后演示截图](../static/img/blog/reduce-ops-15.jpg)
 
 #### 原始流程：多个错误时只展示最先判断的那一个
 
 注册用户、修改密码时，密码往往有一长串规则：长度 8-20 位、要包含大小写字母、要包含数字、要包含特殊字符、不能是弱密码。常见的做法是：用户填完密码点提交，系统按顺序判断，碰到第一个未通过的规则就返回错误（比如「密码太短」），后面的规则根本不判断。用户改完再提交，系统才开始判断下一条，碰到第二个错误再返回……一个密码要来回试 5-6 次才能通过。
 
-这不是校验，是折磨。用户填一次密码，光和校验打交道就要点 5 次提交、修 5 轮，而且每轮都不知道还有多少坑在等着。更糟的是，有些错误是互斥的（比如长度不够时没法测大小写），用户根本没法一次修对。
+长度、字符类别等规则通常可以独立检查，一次列出本轮可确认的结果，就能减少反复提交。需要服务端判断的规则应单独标明。
 
 #### 改进方案：实时列出所有规则的通过状态
 
 把所有规则的校验结果一次性算出来，未通过的全部列在输入框下方，已通过的也用绿勾标出来。用户边输边看到「还差 3 项」，改一项少一项，进度一目了然。
 
-下面的演示可以直接动手：改进前输入 `abc` 点提交，只报「长度不够」，后面 4 个错误藏着不告诉你；改进后输入 `abc`，5 条规则的通过状态实时全列出来，改一项少一项。
 
-<ValidateAllDemo />
 
 核心实现：
 
@@ -1880,13 +1984,13 @@ function ChangePassword() {
         onChange={(e) => setPwd(e.target.value)}
         status={pwd && fails.length > 0 ? 'error' : ''}
       />
-      {/* 一次列出所有未通过的规则 */}
-      {pwd && fails.length > 0 && (
+      {/* 同时展示已通过和未通过的规则 */}
+      {pwd && (
         <List
           size="small"
           header={<Tag color="red">还有 {fails.length} 项未通过</Tag>}
-          dataSource={fails}
-          renderItem={(r) => <List.Item>{r.label}</List.Item>}
+          dataSource={results}
+          renderItem={(r) => <List.Item><Tag color={r.pass ? 'green' : 'red'}>{r.pass ? '通过' : '未通过'}</Tag>{r.label}</List.Item>}
         />
       )}
       <Button type="primary" onClick={submit}>提交</Button>
@@ -1906,7 +2010,7 @@ function ChangePassword() {
 
 #### 安全例外：登录类接口不要实时列规则
 
-实时列规则状态是给「注册、改密码」这类用户主动提交的表单用的。**登录接口恰恰相反**——密码错误时只返回「用户名或密码错误」，不要告诉用户「密码错了但用户名对」。原因很简单：这种接口容易被用来暴力破解——攻击者可以通过错误提示判断哪些用户名存在。同理，验证码错误也只说「验证码错误」，不说「验证码过期了」或「验证码错误 3 次后锁定」。安全类接口宁可模糊，也不给攻击者递信息。
+实时列规则状态是给「注册、改密码」这类用户主动提交的表单用的。**登录接口恰恰相反**——密码错误时只返回「用户名或密码错误」，不要告诉用户「密码错了但用户名对」。原因很简单：这种接口容易被用来暴力破解——攻击者可以通过错误提示判断哪些用户名存在。账号存在性不能通过登录或找回密码提示泄露；验证码已过期这类可安全披露的信息，可以直接提示重新获取，不应一概隐藏。
 
 #### 什么时候不要用
 
@@ -1914,13 +2018,15 @@ function ChangePassword() {
 - **规则超过 10 条**：列出来太长反而看不清，按重要性分组（「基础要求」「强度要求」），折叠次要的。
 - **字段太多的表单**：每个字段都列所有错误会刷屏，用汇总条「有 3 个字段未通过」+ 点击定位到具体字段。
 
-## 56 条 UX 检查项的交互案例
+</details>
+
+<span id="56-条-ux-检查项的交互案例" />
+
+## 57 条 UX 检查项的交互案例
 
 演示卡片直接显示在对应案例里。切换「改进前 / 改进后」时，操作会从当前路径的起点开始。页面、单据流转和后台任务均使用样例数据。
 
-### 通用基线案例
-
-#### 01 保留列表查询上下文
+### 01 保留列表查询上下文
 
 **场景** · 待处理订单已经筛到第 3 页，打开详情后再返回。
 
@@ -1936,7 +2042,7 @@ function ChangePassword() {
 
 **实现要点** · 分页恢复后重新核对结果集。只有仍可操作的记录才恢复选中状态。
 
-#### 02 明确默认工作入口
+### 02 明确默认工作入口
 
 **场景** · 客服每次上班都从待回复工单开始。
 
@@ -1952,7 +2058,7 @@ function ChangePassword() {
 
 **实现要点** · 默认视图失效时回退到有权限的角色入口。用户主动打开的深链接优先。
 
-#### 03 让关键数据和状态易于扫读
+### 03 让关键数据和状态易于扫读
 
 **场景** · 财务要快速找到一笔金额异常的订单。
 
@@ -1968,7 +2074,7 @@ function ChangePassword() {
 
 **实现要点** · 颜色配合文字或图标。金额格式按币种和业务精度处理。
 
-#### 04 区分不同的空状态
+### 04 区分不同的空状态
 
 **场景** · 筛选后列表为空，用户需要判断接下来做什么。
 
@@ -1984,7 +2090,7 @@ function ChangePassword() {
 
 **实现要点** · 查询失败应单独展示。首次无数据按权限展示创建或导入。
 
-#### 05 保留长表格的阅读线索
+### 05 保留长表格的阅读线索
 
 **场景** · 向下浏览长表格时，财务需要判断当前金额列按什么顺序排列。
 
@@ -2000,7 +2106,7 @@ function ChangePassword() {
 
 **实现要点** · 固定表头要与列宽对齐，多字段排序标明主次。
 
-#### 06 明确记录入口和行操作
+### 06 明确记录入口和行操作
 
 **场景** · 客服经常打开记录详情和重新发送通知。
 
@@ -2016,7 +2122,7 @@ function ChangePassword() {
 
 **实现要点** · 整行点击时，行内按钮和复选框需要独立处理事件。
 
-#### 07 按任务展示时间
+### 07 按任务展示时间
 
 **场景** · 对账需要核对付款的准确时间与时区。
 
@@ -2032,7 +2138,7 @@ function ChangePassword() {
 
 **实现要点** · 相对提示提供可聚焦的完整时间入口，审计字段统一时区口径。
 
-#### 08 支持直接复制常用信息
+### 08 支持直接复制常用信息
 
 **场景** · 客服要把订单编号发给同事。
 
@@ -2048,9 +2154,7 @@ function ChangePassword() {
 
 **实现要点** · 剪贴板不可用时保留可选中文本，成功提示以实际写入结果为准。
 
-### 表单、选择与上传案例
-
-#### 09 编辑自动回填，新建合理预填
+### 09 编辑自动回填，新建合理预填
 
 **场景** · 用户编辑客户，或新建使用默认配送方式的订单。
 
@@ -2066,29 +2170,29 @@ function ChangePassword() {
 
 **实现要点** · 区分新增、编辑和复制新建。加载时避免覆盖已经输入的值。
 
-#### 10 让校验错误容易定位和修正
+### 10 让校验错误容易定位和修正
 
-**场景** · 订单填写了反向的日期区间，且缺少联系人。
+**场景** · 一张订单的结束日期填得比开始日期早，联系人也没填。提交时，用户需要知道这两处都要改。
 
 **改进前** · 提交后逐个报错，需要重复提交。
 
-**改进方案** · 收集当前可判断的错误，字段旁显示修正方法。
+**改进方案** · 一次显示两处错误，在对应字段旁说明怎么改，并保留已填内容。
 
 <ChecklistDemo
   title={"让校验错误容易定位和修正"}
   before={{"start": {"text": "待提交 · 结束日期早于开始日期，联系人为空", "choices": [{"label": "提交", "next": "step1"}]}, "step1": {"text": "错误：结束日期有误", "choices": [{"label": "修正日期并重提", "next": "step2"}]}, "step2": {"text": "错误：联系人必填", "choices": [{"label": "填写联系人", "next": "done"}]}, "done": {"text": "已通过校验"}}}
-  after={{"start": {"text": "待提交 · 日期和联系人需核对", "choices": [{"label": "检查表单", "next": "step1"}]}, "step1": {"text": "结束日期需晚于开始日期，联系人必填", "choices": [{"label": "一次修正并提交", "next": "done"}]}, "done": {"text": "已通过校验"}}}
+  after={{"start": {"text": "待提交 · 日期和联系人需核对", "choices": [{"label": "提交", "next": "step1"}]}, "step1": {"text": "结束日期：请选择晚于开始日期的一天。联系人：请填写姓名。", "choices": [{"label": "一次修正并提交", "next": "done"}]}, "done": {"text": "已通过校验"}}}
 />
 
 **实现要点** · 跨字段错误标记具体字段，服务端返回的可定位错误映射到表单。
 
-#### 11 兼容输入法、粘贴和格式化
+### 11 兼容输入法、粘贴和格式化
 
 **场景** · 用户从通讯录粘贴带空格的手机号。
 
 **改进前** · 输入框要求手工删除空格并重新录入。
 
-**改进方案** · 接受常见的展示格式，提交时按业务规则归一化。
+**改进方案** · 接受常见的展示格式，提交时按业务规则计算结果。
 
 <ChecklistDemo
   title={"兼容输入法、粘贴和格式化"}
@@ -2098,7 +2202,7 @@ function ChangePassword() {
 
 **实现要点** · 输入法组合期间延迟格式化，保留光标和正常删除行为。
 
-#### 12 明确必填、只读和锁定状态
+### 12 明确必填、只读和锁定状态
 
 **场景** · 已发货单据中，运单号已被流程锁定。
 
@@ -2114,7 +2218,7 @@ function ChangePassword() {
 
 **实现要点** · 只读展示、流程锁定和权限限制在界面上分别表达。
 
-#### 13 保护未保存内容
+### 13 保护未保存内容
 
 **场景** · 录入采购申请时临时离开页面。
 
@@ -2130,7 +2234,7 @@ function ChangePassword() {
 
 **实现要点** · 生产环境要持久化草稿并标识保存状态，防止账号切换后恢复错草稿。
 
-#### 14 让大量选项易查找、多选范围易识别
+### 14 让大量选项易查找、多选范围易识别
 
 **场景** · 给华东区域的客户批量分配通知。
 
@@ -2146,7 +2250,7 @@ function ChangePassword() {
 
 **实现要点** · 搜索后保留已选项，全选与清空各自说明影响范围。
 
-#### 15 展示上传过程和结果
+### 15 展示上传过程和结果
 
 **场景** · 用户上传凭证后想知道具体哪一份失败。
 
@@ -2162,25 +2266,23 @@ function ChangePassword() {
 
 **实现要点** · 上传列表按文件 ID 更新。上传完成后再提供有效预览。
 
-#### 16 防止重复提交
+### 16 防止重复提交
 
 **场景** · 提交采购单时网络慢，用户再次点击。
 
 **改进前** · 没有提交中反馈，用户容易重复发起。
 
-**改进方案** · 在处理中锁定提交入口，并在结果未知时查询已有请求。
+**改进方案** · 点击后把按钮改成「提交中」并禁止再次点击。如果请求超时，先查这张采购单是否已创建，再决定能否重试。
 
 <ChecklistDemo
   title={"防止重复提交"}
   before={{"start": {"text": "采购单待提交", "choices": [{"label": "提交", "next": "step1"}]}, "step1": {"text": "没有明确反馈", "choices": [{"label": "再次提交", "next": "done"}]}, "done": {"text": "收到两次提交请求"}}}
-  after={{"start": {"text": "采购单待提交", "choices": [{"label": "提交", "next": "step1"}]}, "step1": {"text": "正在提交 · 请稍候", "choices": [{"label": "查询提交结果", "next": "done"}], "progress": 60}, "done": {"text": "采购单 PO-101 已保存，提交一次"}}}
+  after={{"start": {"text": "采购单待提交", "choices": [{"label": "提交", "next": "step1"}]}, "step1": {"text": "请求超时，采购单可能已保存。请先查询提交结果。", "choices": [{"label": "查询提交结果", "next": "done"}]}, "done": {"text": "采购单 PO-101 已保存，提交一次"}}}
 />
 
 **实现要点** · 按钮状态与服务端去重配合。超时后用请求标识确认结果。
 
-### 操作、任务与容错案例
-
-#### 17 按风险设计确认和撤销
+### 17 按风险设计确认和撤销
 
 **场景** · 管理员要归档一条规则，偶尔也需要删除规则。
 
@@ -2196,7 +2298,7 @@ function ChangePassword() {
 
 **实现要点** · 按影响范围选确认方式。不可逆批量操作明确对象和数量。
 
-#### 18 操作完成后提供下一步
+### 18 操作完成后提供下一步
 
 **场景** · 客服需要连续创建多条客户跟进记录。
 
@@ -2212,7 +2314,7 @@ function ChangePassword() {
 
 **实现要点** · 保留需要复用的业务上下文，清除仅属于上一条的输入。
 
-#### 19 明确批量操作范围和结果
+### 19 明确批量操作范围和结果
 
 **场景** · 当前筛选返回 240 条订单，用户想导出全部结果。
 
@@ -2228,7 +2330,7 @@ function ChangePassword() {
 
 **实现要点** · 筛选或权限变化时重新核对作用范围。批处理结果给出失败明细。
 
-#### 20 长任务后台运行并可追踪
+### 20 长任务后台运行并可追踪
 
 **场景** · 导出大报表需要等待，用户还有其他工作。
 
@@ -2244,9 +2346,9 @@ function ChangePassword() {
 
 **实现要点** · 任务有稳定标识，状态和输出可恢复。没有可靠预计时间时展示处理阶段。
 
-#### 21 失败提示给出可执行的下一步
+### 21 失败提示给出可执行的下一步
 
-**场景** · 下单请求暂时被限流。
+**场景** · 用户提交订单时操作太频繁，系统要求等一会儿再试。
 
 **改进前** · 只显示「请求失败」，用户不断手动点击。
 
@@ -2260,7 +2362,7 @@ function ChangePassword() {
 
 **实现要点** · 展示面向用户的原因，保留诊断编号。自动重试仅用于可安全重放的请求。
 
-#### 22 导入前可核对，失败后可修正
+### 22 导入前可核对，失败后可修正
 
 **场景** · 供应商表格有一行缺少必填编码。
 
@@ -2276,7 +2378,7 @@ function ChangePassword() {
 
 **实现要点** · 正式提交前校验是否仍然有效，明确整批回滚或部分成功语义。
 
-#### 23 明确导出范围和文件信息
+### 23 明确导出范围和文件信息
 
 **场景** · 用户反复导出上月对账明细。
 
@@ -2292,13 +2394,13 @@ function ChangePassword() {
 
 **实现要点** · 保留格式偏好，导出数据仍按当前授权生成。
 
-#### 24 按等待场景展示加载状态
+### 24 按等待场景展示加载状态
 
 **场景** · 用户切换账单筛选时，接口需要短暂加载。
 
 **改进前** · 旧数据马上消失，只剩居中的加载图标。
 
-**改进方案** · 保留可参考的旧内容，明确标记数据正在更新。
+**改进方案** · 过渡期间保留原账单，标明它们仍是上一次查询的结果。新结果返回后再替换列表。
 
 <ChecklistDemo
   title={"按等待场景展示加载状态"}
@@ -2308,9 +2410,7 @@ function ChangePassword() {
 
 **实现要点** · 旧结果可读但避免触发依赖新筛选结果的批量操作。
 
-### 导航、权限与可访问性案例
-
-#### 25 保持导航和返回路径可预期
+### 25 保持导航和返回路径可预期
 
 **场景** · 用户从订单进入发票后希望回到订单页。
 
@@ -2326,7 +2426,7 @@ function ChangePassword() {
 
 **实现要点** · 面包屑表达所在位置，返回来源可用明确的导航状态传递。
 
-#### 26 解释与当前任务有关的权限限制
+### 26 解释与当前任务有关的权限限制
 
 **场景** · 客服查看订单时发现退款权限未开通。
 
@@ -2342,7 +2442,7 @@ function ChangePassword() {
 
 **实现要点** · 根据角色决定隐藏或解释。权限申请和业务接口仍分别校验授权。
 
-#### 27 消息可以直达处理对象
+### 27 消息可以直达处理对象
 
 **场景** · 用户打开了一条要求处理的退货消息。
 
@@ -2358,7 +2458,7 @@ function ChangePassword() {
 
 **实现要点** · 关联地址检查访问权限，单据归档或删除时给出替代去向。
 
-#### 28 统一同类交互规则
+### 28 统一同类交互规则
 
 **场景** · 用户在两个模块里重复使用相同的筛选重置操作。
 
@@ -2374,7 +2474,7 @@ function ChangePassword() {
 
 **实现要点** · 通过共享筛选栏组件统一动作，并保留模块合理的默认值。
 
-#### 29 为关键操作提供键盘和可见入口
+### 29 为关键操作提供键盘和可见入口
 
 **场景** · 不使用鼠标的用户需要预览一条采购备注。
 
@@ -2390,15 +2490,13 @@ function ChangePassword() {
 
 **实现要点** · 键盘操作使用原生按钮，打开和关闭浮层时管理焦点。
 
-### 按需增效案例
-
-#### 30 保存、切换和分享工作视图
+### 30 保存、切换和分享工作视图
 
 **场景** · 运营每周在「待处理订单」和「本月退款」两套条件之间切换。
 
 **改进前** · 每次切换都要重配字段、排序和条件。
 
-**改进方案** · 把条件与表格配置保存为命名视图。
+**改进方案** · 把筛选条件和表格列分别保存为「待处理订单」和「本月退款」。下次点视图名称即可恢复对应设置。
 
 <ChecklistDemo
   title={"保存、切换和分享工作视图"}
@@ -2408,7 +2506,7 @@ function ChangePassword() {
 
 **实现要点** · 区分个人视图与共享视图。分享链接只传视图标识，读取时重新鉴权。
 
-#### 31 调整表格布局和树形展开状态
+### 31 调整表格布局和树形展开状态
 
 **场景** · 巡检人员经常查看相同部门下的一批节点。
 
@@ -2424,7 +2522,7 @@ function ChangePassword() {
 
 **实现要点** · 大型树按层加载，只恢复仍可访问的节点。
 
-#### 32 原地预览长文本、附件和关联记录
+### 32 原地预览长文本、附件和关联记录
 
 **场景** · 核对付款凭证时，需要在订单列表快速查看附件。
 
@@ -2440,7 +2538,7 @@ function ChangePassword() {
 
 **实现要点** · 提供点击和键盘入口。无法预览的格式可给出受控下载。
 
-#### 33 在列表中汇总数据并定位异常
+### 33 在列表中汇总数据并定位异常
 
 **场景** · 对账人员要算出当前筛选结果里异常账单的总额。
 
@@ -2456,13 +2554,13 @@ function ChangePassword() {
 
 **实现要点** · 分页列表区分本页、全部匹配结果和选中记录的统计。
 
-#### 34 支持行内编辑、手工排序和记录对比
+### 34 支持行内编辑、手工排序和记录对比
 
 **场景** · 仓库主管在列表中频繁调整拣货优先级。
 
 **改进前** · 每次改一个值都要往返详情。
 
-**改进方案** · 把低风险字段放到行内编辑，高风险修改仍有专用流程。
+**改进方案** · 在订单所在行直接修改「拣货优先级」，保存后继续处理下一条，无需来回打开详情页。
 
 <ChecklistDemo
   title={"支持行内编辑、手工排序和记录对比"}
@@ -2472,23 +2570,23 @@ function ChangePassword() {
 
 **实现要点** · 显式入口兼容键盘。手工排序标明作用范围，多记录核对可用对比视图。
 
-#### 35 缩短高频页面的加载时间
+### 35 缩短高频页面的加载时间
 
 **场景** · 运营从任务面板频繁打开同一类订单。
 
-**改进前** · 每次导航后才开始请求首屏数据。
+**改进前** · 每次点开订单后，才开始加载详情。
 
-**改进方案** · 在命中高频路径时按需预加载，打开时复用结果。
+**改进方案** · 任务面板可以提前请求用户最可能打开的订单。用户点击时，如果结果仍然有效，就立即显示订单摘要。
 
 <ChecklistDemo
   title={"缩短高频页面的加载时间"}
   before={{"start": {"text": "任务面板", "choices": [{"label": "打开订单", "next": "step1"}]}, "step1": {"text": "订单首屏请求中", "waitFor": "done"}, "done": {"text": "订单数据已显示"}}}
-  after={{"start": {"text": "任务面板 · 已按需准备订单摘要", "choices": [{"label": "打开订单", "next": "done"}]}, "done": {"text": "订单摘要已显示，最新数据正在校验"}}}
+  after={{"start": {"text": "任务面板 · 已提前加载订单摘要", "choices": [{"label": "打开订单", "next": "done"}]}, "done": {"text": "订单摘要已显示，最新数据正在校验"}}}
 />
 
 **实现要点** · 记录首屏耗时和预加载命中率，缓存按用户、租户和查询条件隔离。
 
-#### 36 提供常用时间区间
+### 36 提供常用时间区间
 
 **场景** · 财务每周筛选上一自然周的交易。
 
@@ -2504,7 +2602,7 @@ function ChangePassword() {
 
 **实现要点** · 日期以业务时区计算，后端按左闭右开等约定处理边界。
 
-#### 37 减少重复选择和录入
+### 37 减少重复选择和录入
 
 **场景** · 销售建单时反复录入客户联系人。
 
@@ -2520,7 +2618,7 @@ function ChangePassword() {
 
 **实现要点** · 客户变化后使旧联系人失效。已经手工编辑的值在覆盖前确认。
 
-#### 38 补充高频录入和上传方式
+### 38 补充高频录入和上传方式
 
 **场景** · 验收人员收到了聊天窗口中的截图，需随工单上传。
 
@@ -2536,7 +2634,7 @@ function ChangePassword() {
 
 **实现要点** · 读取粘贴事件中的文件内容，校验格式和大小。常规上传入口继续可用。
 
-#### 39 用模板、折叠和草稿管理辅助长表单
+### 39 用模板、折叠和草稿管理辅助长表单
 
 **场景** · 用户并行编写几份周报，章节结构相同。
 
@@ -2552,23 +2650,23 @@ function ChangePassword() {
 
 **实现要点** · 模板按版本管理，草稿记录归属与更新时间。
 
-#### 40 在当前结果集中连续处理记录
+### 40 在当前结果集中连续处理记录
 
 **场景** · 财务按列表顺序逐条核对发票。
 
 **改进前** · 每核对一条都要回列表再定位下一条。
 
-**改进方案** · 在详情页按原结果集提供上一条和下一条。
+**改进方案** · 详情页增加「上一张」「下一张」，沿用发票列表的筛选条件和排序。核完一张就能打开下一张。
 
 <ChecklistDemo
   title={"在当前结果集中连续处理记录"}
   before={{"start": {"text": "发票 INV-021", "choices": [{"label": "返回发票列表", "next": "step1"}]}, "step1": {"text": "发票列表 · 按日期排序", "choices": [{"label": "找到下一条", "next": "done"}]}, "done": {"text": "发票 INV-022"}}}
-  after={{"start": {"text": "发票 INV-021 · 第 21 条", "choices": [{"label": "下一条", "next": "done"}, {"label": "上一条", "next": "previous"}]}, "done": {"text": "发票 INV-022 · 第 22 条", "choices": [{"label": "上一条", "next": "start"}]}, "previous": {"text": "发票 INV-020 · 第 20 条", "choices": [{"label": "返回", "next": "start"}]}}}
+  after={{"start": {"text": "发票 INV-021 · 第 21 条", "choices": [{"label": "下一张", "next": "done"}, {"label": "上一张", "next": "previous"}]}, "done": {"text": "发票 INV-022 · 第 22 条", "choices": [{"label": "上一张", "next": "start"}]}, "previous": {"text": "发票 INV-020 · 第 20 条", "choices": [{"label": "下一张", "next": "start"}]}}}
 />
 
 **实现要点** · 延续查询与排序，过滤条件失效或记录不可见时给出说明。
 
-#### 41 提供高频功能和记录的直达入口
+### 41 提供高频功能和记录的直达入口
 
 **场景** · 主管每班都进入同一个库存预警页面。
 
@@ -2584,7 +2682,7 @@ function ChangePassword() {
 
 **实现要点** · 收藏与最近访问区分。目标路由失效时提示并允许移除。
 
-#### 42 按对象类型组织搜索
+### 42 按对象类型组织搜索
 
 **场景** · 用户只知道单据编号，不知道它属于哪个模块。
 
@@ -2600,9 +2698,9 @@ function ChangePassword() {
 
 **实现要点** · 分类从实际结果生成，查询结果和快捷跳转都按当前权限过滤。
 
-#### 43 让帮助和客服承接当前页面
+### 43 让帮助和客服承接当前页面
 
-**场景** · 客服不知道当前账单为什么无法核销。
+**场景** · 客服收到了客户付款，但系统不允许把这笔付款记到当前账单上。客服需要知道原因和处理办法。
 
 **改进前** · 打开帮助首页后要再搜索功能名称。
 
@@ -2616,7 +2714,7 @@ function ChangePassword() {
 
 **实现要点** · 先展示将发送的上下文。页面地址中的令牌和敏感参数不进入支持请求。
 
-#### 44 聚合待办和告警
+### 44 聚合待办和告警
 
 **场景** · 主管同时处理库存告警和审批待办。
 
@@ -2632,7 +2730,7 @@ function ChangePassword() {
 
 **实现要点** · 每条消息保留来源，免打扰不应改变任务处理状态。
 
-#### 45 为高频操作提供快捷方式
+### 45 为高频操作提供快捷方式
 
 **场景** · 客服每天多次新建工单。
 
@@ -2648,7 +2746,7 @@ function ChangePassword() {
 
 **实现要点** · 输入框内禁用单字母快捷键，尊重焦点和输入法，避免占用浏览器键位。
 
-#### 46 记住用户有权调整的偏好
+### 46 记住用户有权调整的偏好
 
 **场景** · 用户需要在不同设备上使用高对比工作视图。
 
@@ -2664,7 +2762,7 @@ function ChangePassword() {
 
 **实现要点** · 区分账号偏好和设备偏好，登录后同步，退出时清除账号专属设置。
 
-#### 47 支持查看更新和操作记录
+### 47 支持查看更新和操作记录
 
 **场景** · 审核人员发现折扣率变化，需要确认谁改了什么。
 
@@ -2680,15 +2778,13 @@ function ChangePassword() {
 
 **实现要点** · 只展示获授权的字段。版本更新集中可回看，涉及当前任务时再主动提示。
 
-### 业务专项案例
-
-#### 48 单据复制、查重和上下游生成
+### 48 单据复制、查重和上下游生成
 
 **场景** · 销售由已确认订单生成发货单。
 
 **改进前** · 切到发货模块重新录入地址和商品。
 
-**改进方案** · 从上游单据复制允许继承的内容，生成前检查重复。
+**改进方案** · 打开已确认的订单，点「生成发货单」即可带出商品和数量。系统先检查是否已有发货单，避免重复创建。
 
 <ChecklistDemo
   title={"单据复制、查重和上下游生成"}
@@ -2698,7 +2794,7 @@ function ChangePassword() {
 
 **实现要点** · 按状态和数量检查可生成范围，保留源单据关联并防止重复生成。
 
-#### 49 在当前表单维护关联数据
+### 49 在当前表单维护关联数据
 
 **场景** · 采购申请缺少所需的成本科目。
 
@@ -2714,7 +2810,7 @@ function ChangePassword() {
 
 **实现要点** · 字典新增与单据保存分别反馈，明确取消或部分失败的结果。
 
-#### 50 快捷审批和常用意见
+### 50 快捷审批和常用意见
 
 **场景** · 审批员要通过符合规则的低风险请假申请。
 
@@ -2730,23 +2826,23 @@ function ChangePassword() {
 
 **实现要点** · 业务规定需看附件或签署意见的记录保留详情处理。批量审批列出失败原因。
 
-#### 51 审批流转与协作
+### 51 审批流转与协作
 
-**场景** · 采购审批缺少财务复核，当前处理人需要加签。
+**场景** · 采购主管发现这笔支出需要财务复核，想在继续审批前请财务同事看一遍。
 
 **改进前** · 流程状态不清，只能先联系管理员。
 
-**改进方案** · 把当前流转节点和符合权限的协作动作放到审批页。
+**改进方案** · 在审批页显示当前由谁处理。有权限的主管可点击「添加审批人」选择财务审核组，直接在单据上发起复核。
 
 <ChecklistDemo
   title={"审批流转与协作"}
   before={{"start": {"text": "采购审批 P-301", "choices": [{"label": "查看流转记录", "next": "step1"}]}, "step1": {"text": "节点记录", "choices": [{"label": "联系管理员", "next": "done"}]}, "done": {"text": "等待管理员确认财务复核"}}}
-  after={{"start": {"text": "采购审批 P-301 · 主管审核中", "choices": [{"label": "选择财务加签", "next": "step1"}]}, "step1": {"text": "拟加签财务审核组", "choices": [{"label": "确认加签", "next": "done"}]}, "done": {"text": "已添加财务复核节点"}}}
+  after={{"start": {"text": "采购审批 P-301 · 主管审核中", "choices": [{"label": "添加审批人", "next": "step1"}]}, "step1": {"text": "待添加的审批人 · 财务审核组", "choices": [{"label": "确认添加", "next": "done"}]}, "done": {"text": "已交给财务审核组复核"}}}
 />
 
 **实现要点** · 转交、加签和退回用独立状态规则校验，并记录来源节点。
 
-#### 52 任务延期和单据撤回
+### 52 任务延期和单据撤回
 
 **场景** · 负责人有一条尚未处理的单据需要撤回。
 
@@ -2762,7 +2858,7 @@ function ChangePassword() {
 
 **实现要点** · 提交时重新检查单据状态，遇到并发审批时说明撤回失败的原因。
 
-#### 53 审批归档与摘要
+### 53 审批归档与摘要
 
 **场景** · 审计员要从归档记录确认一笔采购的最终审批结果。
 
@@ -2778,7 +2874,7 @@ function ChangePassword() {
 
 **实现要点** · 摘要保留数据来源，生成失败时仍可查看原记录。
 
-#### 54 单据备注
+### 54 单据备注
 
 **场景** · 仓管需要标记一条订单的临时交接事项。
 
@@ -2794,7 +2890,7 @@ function ChangePassword() {
 
 **实现要点** · 备注归属和权限清楚，按规则记录编辑历史或设置有效期。
 
-#### 55 业务打印
+### 55 业务打印
 
 **场景** · 仓库需要打印一张适用现有纸张的出库单。
 
@@ -2810,7 +2906,7 @@ function ChangePassword() {
 
 **实现要点** · 打印与预览共用纸张尺寸、分页和字段模板。
 
-#### 56 演示和测试数据填充
+### 56 演示和测试数据填充
 
 **场景** · 培训环境里，讲师需要快速演示一套完整采购流程。
 
@@ -2825,3 +2921,15 @@ function ChangePassword() {
 />
 
 **实现要点** · 由环境和权限决定入口，提交链路也阻止样例数据进入真实生产记录。
+
+<span id="57-通过链接直接打开弹窗" />
+
+### 57 通过链接直接打开弹窗或抽屉
+
+**场景** · 客服想把订单 SO-1042 发给仓库同事核对。订单详情在列表的弹窗或抽屉里，复制地址栏却只能分享订单列表。同事打开链接后，还要再搜一次订单号。
+
+**改进方案** · 打开订单详情时，把订单号和打开方式写入地址。弹窗用 `/orders?detail=SO-1042&view=modal`，抽屉用 `/orders?detail=SO-1042&view=drawer`。直接打开链接或刷新，页面会恢复同一条订单和对应的打开方式。关闭时只移除详情参数，保留原有筛选和分页。从列表打开详情后，可以用浏览器后退回到原列表地址。
+
+<ShareableModalDemo />
+
+**实现要点** · 每个可以独立访问的页面和详情视图都应有稳定、可分享的地址，包括独立详情页、详情弹窗和抽屉。需要恢复的标签页、筛选条件和分页也可以写入地址。链接只保存定位所需的信息，接收方按自己的权限加载数据。记录已删除或无权查看时给出提示，并保留返回列表的入口。打开分享链接只展示内容，提交、删除等操作仍需用户主动触发。

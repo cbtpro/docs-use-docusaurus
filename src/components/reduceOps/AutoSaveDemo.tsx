@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, Input, Space, Tag, message } from 'antd'
 import CompareDemo from './CompareDemo'
 
@@ -29,34 +29,55 @@ function SaveBefore() {
 
 /** 改进后：输入自动存草稿，下次打开接着填 */
 function SaveAfter() {
-  const [name, setName] = useState(() => {
-    try {
-      const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}')
-      return draft.name || ''
-    } catch {
-      return ''
-    }
-  })
-  const [phone, setPhone] = useState(() => {
-    try {
-      const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}')
-      return draft.phone || ''
-    } catch {
-      return ''
-    }
-  })
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState('')
   const [lastSaved, setLastSaved] = useState('')
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>()
 
-  // 防抖自动保存
   useEffect(() => {
-    clearTimeout(debounceRef.current)
-    debounceRef.current = setTimeout(() => {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ name, phone }))
-      setLastSaved(new Date().toLocaleTimeString())
+    try {
+      const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}')
+      setName(typeof draft?.name === 'string' ? draft.name : '')
+      setPhone(typeof draft?.phone === 'string' ? draft.phone : '')
+    } catch {
+      setError('无法读取本地草稿，请检查浏览器存储权限')
+    }
+    setReady(true)
+  }, [])
+
+  useEffect(() => {
+    if (!ready) return
+    const timer = setTimeout(() => {
+      try {
+        if (!name && !phone) {
+          localStorage.removeItem(DRAFT_KEY)
+          setLastSaved('')
+        } else {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({ name, phone }))
+          setLastSaved(new Date().toLocaleTimeString())
+        }
+        setError('')
+      } catch {
+        setError('草稿保存失败，请复制内容后再离开')
+      }
     }, 800)
-    return () => clearTimeout(debounceRef.current)
-  }, [name, phone])
+    return () => clearTimeout(timer)
+  }, [name, phone, ready])
+
+  const clearDraft = () => {
+    try {
+      localStorage.removeItem(DRAFT_KEY)
+      setName('')
+      setPhone('')
+      setLastSaved('')
+      setError('')
+      return true
+    } catch {
+      setError('无法清除草稿，请检查浏览器存储权限')
+      return false
+    }
+  }
 
   return (
     <Space direction="vertical" size={12} style={{ width: '100%' }}>
@@ -66,29 +87,21 @@ function SaveAfter() {
         <Button
           type="primary"
           onClick={() => {
-            message.success('已保存（模拟）')
-            localStorage.removeItem(DRAFT_KEY)
-            setName('')
-            setPhone('')
-            setLastSaved('')
+            if (clearDraft()) message.success('已保存（模拟）')
           }}
         >
           提交
         </Button>
         <Button
           onClick={() => {
-            localStorage.removeItem(DRAFT_KEY)
-            setName('')
-            setPhone('')
-            setLastSaved('')
-            message.info('草稿已清空（模拟）')
+            if (clearDraft()) message.info('草稿已清空（模拟）')
           }}
         >
           清空草稿
         </Button>
       </Space>
-      <Tag color="green">
-        {lastSaved ? `草稿已自动保存于 ${lastSaved}` : '输入后自动保存草稿'}
+      <Tag color={error ? 'red' : 'green'}>
+        {error || (lastSaved ? `草稿已自动保存于 ${lastSaved}` : '输入后自动保存草稿')}
       </Tag>
     </Space>
   )

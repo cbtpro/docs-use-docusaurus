@@ -6,35 +6,31 @@ description: 从 4 类消息订阅与 3 类事务目标的十二种组合，解�
 tags: [spring, java, 后端, 架构]
 ---
 
-本文以 **Spring Boot + Spring Framework + MyBatis-Plus + MySQL** 的命令式事务为背景，按订阅方式、事务目标和失败恢复路径整理。同步事件能否共同回滚，先看线程和事务资源；异步与跨服务则需要单独设计一致性。
+**同一线程、同一事务资源中的同步监听器，可以和发布者一起回滚。异步监听器和跨服务消费者需要自己的事务；提交后可靠执行，另用持久化事件和重试。**
 
-> 代码为分段教学示例，省略常见 import、实体和 Mapper 实现；使用 `record` 的示例需 Java 16+，实际 Spring Boot 工程请遵循所用版本的 JDK 要求。`@RequiredArgsConstructor` 依赖 Lombok。各段示例按场景选用，不要将同名类和多组监听器直接全部注册。本文完成文档构建与链接核对，未运行 MySQL / MQ 集成测试。响应式事务使用 Reactor Context，不能直接套用本文的线程绑定模型。
+下面以 Spring 命令式事务为背景，按订阅方式和失败后的处理要求选择方案。
+
+> 代码为分段教学示例，省略常见 import、实体和 Mapper 实现；使用 `record` 的示例需 Java 16+，实际 Spring Boot 工程请遵循所用版本的 JDK 要求。`@RequiredArgsConstructor` 依赖 Lombok。各段示例按场景选用，不要将同名类和多组监听器直接全部注册。MySQL / MQ 示例未做集成测试。响应式事务使用 Reactor Context，不能直接套用本文的线程绑定模型。
 
 ## 1. 概述
 
-Spring 项目中，消息订阅常用于业务模块解耦、异步任务处理、跨服务通信以及事件驱动架构。
+**事务传播决定方法如何参与事务；事务同步决定回调何时执行，两者不能混用。**
 
-但消息订阅会引入一个关键问题：
-
-**发布者开启的数据库事务，能否传递给订阅者？订阅者执行失败，是否能够回滚发布者的数据库操作？**
-
-答案取决于消息订阅的实现方式、执行线程、事务管理器和业务一致性要求。
-
-需要明确三个概念：
+先分清三个问题：几个方法是否共用数据库事务、监听器何时执行，以及跨服务失败后如何恢复。
 
 | 概念 | 定义 | 典型技术 |
 |--------|--------|--------|
-| 事务传播 | 多个方法参与同一个数据库事务 | `@Transactional`、`Propagation` |
+| 事务传播 | 方法加入、创建、挂起或拒绝事务的规则 | `@Transactional`、`Propagation` |
 | 事务同步 | 在事务提交前后执行指定逻辑 | `@TransactionalEventListener` |
 | 事务一致性 | 多个业务操作最终保持符合业务规则的状态 | Outbox、Saga、事务消息 |
-
-这三个概念不能混为一谈。
 
 例如，`@TransactionalEventListener(AFTER_COMMIT)` 能够让监听器在事务成功提交后执行，但**不会把已经提交的事务传递给监听器**。
 
 {/* truncate */}
 
 ## 2. 消息订阅方式分类
+
+**同线程同步事件满足条件时可共享本地事务；跨线程和跨服务的消费者使用独立事务。**
 
 | 订阅方式 | 是否跨线程 | 是否跨进程 | 是否直接支持共享本地事务 |
 |--------|--------|--------|--------|
@@ -55,6 +51,8 @@ Spring 项目中，消息订阅常用于业务模块解耦、异步任务处理�
 这里的「共享本地事务」特指使用相同事务管理器和数据库事务资源，而不是简单地共享一个事务 ID。
 
 ## 3. 三种事务目标
+
+**先明确失败后要一起回滚、彼此独立，还是只在提交成功后继续执行。**
 
 ### 3.1 目标一：订阅者异常，发布者一起回滚
 
@@ -118,6 +116,8 @@ Spring 项目中，消息订阅常用于业务模块解耦、异步任务处理�
 
 ## 4. 订阅方式与事务目标交叉矩阵
 
+**按订阅方式和事务目标选方案；本地事务传播不能直接解决跨服务一致性。**
+
 ### 4.1 四类订阅 × 三类目标
 
 | 订阅类别 | 目标一：订阅失败回滚发布者 | 目标二：发布者提交后再执行 | 目标三：跨模块或跨服务一致性 |
@@ -156,11 +156,19 @@ Spring 项目中，消息订阅常用于业务模块解耦、异步任务处理�
 
 最适合单体应用或同一个 Spring 应用内的模块解耦。
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 public record OrderCreatedEvent(Long orderId) {}
 ```
 
+</details>
+
 发布事件：
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 @Service
@@ -181,7 +189,12 @@ public class OrderService {
 }
 ```
 
+</details>
+
 订阅事件：
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 @Component
@@ -197,7 +210,12 @@ public class InventoryListener {
 }
 ```
 
+</details>
+
 库存服务：
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 @Service
@@ -220,6 +238,8 @@ public class InventoryService {
     }
 }
 ```
+
+</details>
 
 默认同步事件执行流程：
 
@@ -255,6 +275,9 @@ public class InventoryService {
 
 使用 `@TransactionalEventListener`：
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 @Component
 @RequiredArgsConstructor
@@ -270,6 +293,8 @@ public class NotificationListener {
     }
 }
 ```
+
+</details>
 
 执行顺序：
 
@@ -369,6 +394,9 @@ order-service
 
 RabbitMQ 的消息确认和数据库事务是两个独立的机制。
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 @RabbitListener(queues = "order.created")
 @Transactional(rollbackFor = Exception.class)
@@ -376,6 +404,8 @@ public void consume(OrderCreatedEvent event) {
     inventoryService.deduct(event.orderId());
 }
 ```
+
+</details>
 
 消费者异常时，可以回滚本地数据库事务，并根据监听容器配置重新投递消息。
 
@@ -429,6 +459,9 @@ RocketMQ 事务消息主要协调**生产者本地事务结果与消息是否可
 
 可以在本地事务提交后发送消息：
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 @TransactionalEventListener(
     phase = TransactionPhase.AFTER_COMMIT
@@ -441,6 +474,8 @@ public void publish(OrderCreatedEvent event) {
     );
 }
 ```
+
+</details>
 
 但存在风险：
 
@@ -480,7 +515,7 @@ RocketMQ 事务消息流程：
 
 #### 组合 6：跨模块或跨服务保证事务一致性
 
-(推荐最终一致性方案)
+**将业务写入和待发送事件放进同一个本地事务，提交后由独立程序投递。**
 
 对于 RabbitMQ、Kafka 和 RocketMQ，都可以使用 Transactional Outbox 模式。
 
@@ -489,6 +524,9 @@ RocketMQ 事务消息流程：
 **业务数据与待发送消息写入同一个数据库事务，提交后再由独立投递程序发送消息。**
 
 例如订单服务：
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 @Transactional(rollbackFor = Exception.class)
@@ -503,6 +541,8 @@ public void createOrder(Order order) {
     );
 }
 ```
+
+</details>
 
 此时同一数据库事务包含两次写入：
 
@@ -550,12 +590,17 @@ Redis Pub/Sub 是轻量级实时消息发布订阅机制。
 
 (不支持)
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 redisTemplate.convertAndSend(
     "order.created",
     orderId
 );
 ```
+
+</details>
 
 即使在 `@Transactional` 方法内部调用，也不会把 Redis 订阅者纳入 MySQL 数据库事务。
 
@@ -579,6 +624,9 @@ MySQL 事务 T1 回滚
 
 可以通过：
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 @TransactionalEventListener(
     phase = TransactionPhase.AFTER_COMMIT
@@ -590,6 +638,8 @@ public void publish(OrderCreatedEvent event) {
     );
 }
 ```
+
+</details>
 
 确保正常情况下在数据库提交成功之后才发布。
 
@@ -627,6 +677,9 @@ Redis Streams 支持持久化消息流、消费者组和待确认消息管理，
 
 如果是自定义同步事件总线：
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 public void publish(OrderCreatedEvent event) {
     for (OrderListener listener : listeners) {
@@ -635,15 +688,22 @@ public void publish(OrderCreatedEvent event) {
 }
 ```
 
+</details>
+
 只要所有监听器同步执行，并且数据库操作参与当前 Spring 事务，就可以实现共同回滚。
 
 但是如果改成：
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 executorService.submit(
     () -> listener.onEvent(event)
 );
 ```
+
+</details>
 
 任务进入另一个线程，就不会自动继承原来的数据库事务。
 
@@ -654,6 +714,9 @@ executorService.submit(
 #### 组合 11：发布者提交后才执行
 
 可以通过 Spring 的事务同步回调：
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 TransactionSynchronizationManager
@@ -669,6 +732,8 @@ TransactionSynchronizationManager
         }
     );
 ```
+
+</details>
 
 这个示例要求调用时存在适当的活动事务同步上下文，实际实现应先检查事务状态。
 
@@ -698,7 +763,7 @@ TransactionSynchronizationManager
 消费者事务
 ```
 
-它本质上就是 Transactional Outbox。
+这就是 Transactional Outbox 的数据库事件表做法。
 
 可以配合：
 
@@ -715,17 +780,27 @@ TransactionSynchronizationManager
 
 ## 5. Spring 内部事件与事务传播
 
+**同步调用可以加入发布者事务；REQUIRES_NEW 会挂起外层事务，并独立提交或回滚。**
+
 ### 5.1 同步事件共享事务
 
 Spring 默认的同步事件监听器通常在发布事件的线程中执行。传统命令式事务上下文绑定到当前线程，并由事务管理器协调数据库连接。传递 event ID 或 Trace ID 不会传递这条连接及其提交权限。
 
 定义事件：
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 public record OrderCreatedEvent(Long orderId) {}
 ```
 
+</details>
+
 发布者：
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 @Service
@@ -746,7 +821,12 @@ public class OrderService {
 }
 ```
 
+</details>
+
 订阅者：
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 @Component
@@ -762,7 +842,12 @@ public class InventoryListener {
 }
 ```
 
+</details>
+
 业务服务：
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 @Service
@@ -785,6 +870,8 @@ public class InventoryService {
     }
 }
 ```
+
+</details>
 
 执行过程：
 
@@ -858,9 +945,16 @@ Spring 常用事务传播类型如下：
 
 `NESTED` 的行为取决于事务管理器、数据库和保存点支持情况，不能简单视为独立事务。
 
+![Spring 与 H2 验证同步回滚、提交后监听和独立事务的测试结果](./images/transaction-tests.jpg)
+
+<small>图为 Spring 6.2.14 与 H2 的事务边界测试；不包含 MySQL 锁行为、消息确认或跨服务集成测试。</small>
+
 ### 5.3 Spring AOP 代理限制
 
 下面这种调用需要特别注意：
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 @Service
@@ -877,6 +971,8 @@ public class OrderService {
 }
 ```
 
+</details>
+
 默认代理模式下，同一个对象内部通过 `this` 调用事务方法，可能绕过 Spring AOP 代理，导致事务注解不生效。
 
 推荐将事务方法放在独立的 Spring Bean 中，通过依赖注入调用。
@@ -884,6 +980,8 @@ public class OrderService {
 ---
 
 ## 6. TransactionalEventListener 事务阶段
+
+**BEFORE_COMMIT 仍可能影响提交；AFTER_COMMIT 已无法撤销发布者，需要落库时另开事务。**
 
 `@TransactionalEventListener` 用于将事件监听器绑定到事务生命周期。
 
@@ -900,6 +998,9 @@ public class OrderService {
 
 ### 6.2 BEFORE_COMMIT
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 @TransactionalEventListener(
     phase = TransactionPhase.BEFORE_COMMIT
@@ -908,6 +1009,8 @@ public void handle(OrderCreatedEvent event) {
     inventoryService.deduct(event.orderId());
 }
 ```
+
+</details>
 
 监听器在事务提交前执行。
 
@@ -921,6 +1024,9 @@ public void handle(OrderCreatedEvent event) {
 
 ### 6.3 AFTER_COMMIT
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 @TransactionalEventListener(
     phase = TransactionPhase.AFTER_COMMIT
@@ -929,6 +1035,8 @@ public void handle(OrderCreatedEvent event) {
     notificationService.send(event.orderId());
 }
 ```
+
+</details>
 
 只有事务成功提交后才触发。
 
@@ -956,6 +1064,9 @@ public void handle(OrderCreatedEvent event) {
 
 推荐将后置数据库操作放在独立 Bean 中，并使用：
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 @Transactional(
     propagation = Propagation.REQUIRES_NEW,
@@ -965,6 +1076,8 @@ public void saveLog(Long orderId) {
     orderLogMapper.insert(orderId);
 }
 ```
+
+</details>
 
 `REQUIRES_NEW` 会创建独立事务。
 
@@ -978,12 +1091,17 @@ public void saveLog(Long orderId) {
 
 可以通过：
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 @TransactionalEventListener(
     phase = TransactionPhase.AFTER_COMMIT,
     fallbackExecution = true
 )
 ```
+
+</details>
 
 允许无事务时执行监听器。
 
@@ -993,7 +1111,12 @@ public void saveLog(Long orderId) {
 
 ## 7. 异步事件与事务
 
+**切到异步线程后，发布者的线程绑定事务不会随任务传过去；监听器需自行决定事务边界。**
+
 ### 7.1 `@Async` 不会自动继承数据库事务
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 @Async
@@ -1002,6 +1125,8 @@ public void handle(OrderCreatedEvent event) {
     inventoryService.deduct(event.orderId());
 }
 ```
+
+</details>
 
 异步监听器在其他线程中执行。
 
@@ -1031,6 +1156,9 @@ public void handle(OrderCreatedEvent event) {
 
 推荐通过独立业务服务创建事务：
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 @Component
 @RequiredArgsConstructor
@@ -1046,6 +1174,8 @@ public class AsyncOrderListener {
 }
 ```
 
+</details>
+
 `InventoryService.deduct()` 由 Spring 代理调用，可以开启自己的事务。
 
 但异步执行的时机不受发布者提交结果约束。
@@ -1053,6 +1183,9 @@ public class AsyncOrderListener {
 ### 7.3 AFTER_COMMIT 与异步结合
 
 可以使用：
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 @Async
@@ -1063,6 +1196,8 @@ public void handle(OrderCreatedEvent event) {
     inventoryService.deduct(event.orderId());
 }
 ```
+
+</details>
 
 这种方式适合事务提交后的异步处理。
 
@@ -1075,6 +1210,8 @@ public void handle(OrderCreatedEvent event) {
 ---
 
 ## 8. RabbitMQ、Kafka、RocketMQ 事务一致性
+
+**MQ 的确认、重试和事务机制各有边界；不要把消息发送成功等同于业务数据库与消费者都成功。**
 
 ![跨服务消费者使用自己的 T2，失败后重试或业务补偿](./images/cross-service.svg)
 
@@ -1106,12 +1243,17 @@ RabbitMQ 的 Publisher Confirm 用于确认 Broker 是否接收到消息。
 
 消费者示例：
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 @RabbitListener(queues = "order.created")
 public void consume(OrderCreatedEvent event) {
     inventoryService.deduct(event.orderId());
 }
 ```
+
+</details>
 
 推荐让数据库事务在 `inventoryService.deduct()` 返回前完成，再由监听容器根据处理结果确认消息。
 
@@ -1169,9 +1311,14 @@ Broker 根据事务结果决定是否投递
 
 ## 9. Redis Pub/Sub 与 Redis Streams
 
+**Redis Pub/Sub 不保存待消费消息；需要消费确认和待处理记录时，应评估 Streams 或专门的消息队列。**
+
 ### 9.1 Redis Pub/Sub
 
 Redis Pub/Sub 是实时发布订阅机制。
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 redisTemplate.convertAndSend(
@@ -1179,6 +1326,8 @@ redisTemplate.convertAndSend(
     event
 );
 ```
+
+</details>
 
 它不提供持久化的消息积压、消费者确认和可靠重试能力。
 
@@ -1204,6 +1353,8 @@ Redis Streams 支持消息流、消费者组和待确认消息管理。
 ---
 
 ## 10. Transactional Outbox 模式
+
+**把业务数据和待投递事件放进同一个数据库事务，再独立投递；消费端用事件 ID 做幂等。**
 
 Transactional Outbox 是跨服务最终一致性的常用方案。
 
@@ -1249,6 +1400,9 @@ Broker 确认
 
 ### 10.2 Outbox 表
 
+<details>
+<summary>查看 SQL 示例</summary>
+
 ```sql
 CREATE TABLE outbox_event (
     id BIGINT PRIMARY KEY,
@@ -1263,6 +1417,8 @@ CREATE TABLE outbox_event (
     KEY idx_status_retry (status, next_retry_at)
 );
 ```
+
+</details>
 
 `id` 可以使用雪花算法生成。
 
@@ -1279,6 +1435,9 @@ CREATE TABLE outbox_event (
 
 ### 10.3 业务与事件共同提交
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 @Transactional(rollbackFor = Exception.class)
 public void createOrder(Order order) {
@@ -1293,6 +1452,8 @@ public void createOrder(Order order) {
 }
 ```
 
+</details>
+
 这能保证：
 
 - 订单插入失败，事件记录回滚。
@@ -1305,13 +1466,21 @@ public void createOrder(Order order) {
 
 本地事件与跨服务消息分开定义。前面的 `OrderCreatedEvent(Long orderId)` 用于应用内演示；这里的消息携带稳定的事件 ID：
 
+<details>
+<summary>查看 Java 示例</summary>
+
 ```java
 public record OrderCreatedMessage(Long eventId, Long orderId) {}
 ```
 
+</details>
+
 创建 Outbox 记录时生成 `eventId`，作为 `outbox_event.id` 并序列化进 payload。投递重试始终沿用同一 ID；不能每次重发时重新生成。`OutboxEvent.of(...)` 是示意工厂，实际实现还需填充事件 ID、完整 payload、`PENDING` 状态和时间字段。
 
 创建幂等记录表：
+
+<details>
+<summary>查看 SQL 示例</summary>
 
 ```sql
 CREATE TABLE consumed_event (
@@ -1322,26 +1491,34 @@ CREATE TABLE consumed_event (
 );
 ```
 
+</details>
+
 消费逻辑：
+
+<details>
+<summary>查看 Java 示例</summary>
 
 ```java
 @Transactional(rollbackFor = Exception.class)
 public void consume(OrderCreatedMessage event) {
 
-    int inserted = consumedEventMapper.insertIgnore(
-        "inventory-consumer",
-        event.eventId()
-    );
-
-    if (inserted == 0) {
-        return;
+    try {
+        consumedEventMapper.insertReceipt(
+            "inventory-consumer", event.eventId()
+        );
+    } catch (org.springframework.dao.DuplicateKeyException duplicate) {
+        return; // 主键相同，说明该消费者已经处理过这个事件
     }
 
     inventoryService.deduct(event.orderId());
 }
 ```
 
-这里的 `insertIgnore()` 是自定义 Mapper 方法，不是 MyBatis-Plus 自动提供的方法。SQL 需写入 `consumer_name`、`event_id` 和非空 `consumed_at`，返回受影响行数。MySQL `INSERT IGNORE` 还可能将其他数据错误降为警告，不能把所有零行更新都无条件当作重复；实际实现应校验输入，区分唯一键冲突与其他异常。
+</details>
+
+`insertReceipt()` 是自定义 MyBatis Mapper 方法，使用普通 `INSERT` 写入 `consumer_name`、`event_id` 和 `CURRENT_TIMESTAMP(3)`。上表只有这组主键作为唯一约束，因此只把对应的重复键异常当作已消费，其他数据库错误继续抛出。不要改成 `INSERT IGNORE` 后把所有零行结果都当作重复。
+
+这段处理针对 MySQL：Mapper 插入语句与库存扣减由外层同一个 Spring 事务管理。若把登记操作放进另一个 `@Transactional(REQUIRED)` 服务，异常可能先将事务标记为 rollback-only；换成 PostgreSQL 时，重复键还会使当前事务进入失败状态，不能直接照搬捕获后继续的做法。
 
 幂等记录和库存扣减必须参与同一个本地事务。
 
@@ -1365,6 +1542,8 @@ public void consume(OrderCreatedMessage event) {
 ---
 
 ## 11. Saga 业务补偿模式
+
+**Saga 通过补偿处理已经完成的业务步骤，不能恢复成一次数据库回滚。**
 
 Outbox 解决消息可靠投递，但不能自动解决多个服务之间的业务回滚问题。
 
@@ -1400,7 +1579,7 @@ Saga 有两种常见协调方式：
 
 | 模式 | 特点 |
 |--------|--------|
-| Choreography（事件编排） | 各服务通过事件自主触发下一步和补偿 |
+| Choreography（事件协同） | 各服务通过事件自主触发下一步和补偿 |
 | Orchestration（集中编排） | 由协调器统一控制执行步骤与补偿 |
 
 Saga 不是数据库级回滚。
@@ -1409,7 +1588,9 @@ Saga 不是数据库级回滚。
 
 ---
 
-## 12. 生产环境设计规范
+## 12. 上线前检查
+
+**先验证失败路径：重复、丢失、顺序变化、超时和补偿失败都要有可检查的结果。**
 
 ### 12.1 事务边界
 
@@ -1477,6 +1658,8 @@ Trace ID 可以跨服务传递，用于日志关联，但不能代替事务上�
 
 ## 13. 技术选型决策
 
+**同进程强一致优先考虑同步本地事务；跨服务可靠执行需要持久化、重试和幂等。**
+
 | 业务场景 | 推荐方案 | 原因 |
 |--------|--------|--------|
 | 同一应用、同步处理、统一回滚 | `@EventListener` + `REQUIRED` | 实现简单，共享本地事务 |
@@ -1492,19 +1675,19 @@ Trace ID 可以跨服务传递，用于日志关联，但不能代替事务上�
 | 跨服务多步骤业务 | Saga + 可靠消息 | 通过补偿实现最终一致性 |
 | 必须严格跨资源原子提交 | 评估 XA / 2PC 或重构事务边界 | 成本和可用性约束较高 |
 
-## 14. 总结
+## 14. 失败后从哪里恢复
 
-Spring 消息订阅与事务设计，最核心的结论是：
+**恢复入口取决于失败发生在哪一步：数据库回滚、事件重投、消费重试和业务补偿分别处理。**
 
-**第一，事务传播不等于消息传递。** 同步 Spring 事件可以在满足条件时共享本地事务，异步事件和跨进程消息不能自动传递数据库事务。
+| 失败位置 | 恢复方式 |
+| --- | --- |
+| 同步监听器失败，业务仍在 T1 内 | 按回滚规则回滚 T1，调用方决定是否重试 |
+| T1 已提交，提交后监听器未执行 | 从持久化事件或待办记录恢复；只有内存事件时无法可靠补发 |
+| MQ 已接收，但 Outbox 尚未标记 | 重发同一事件 ID，由消费者去重 |
+| 消费者业务失败 | 回滚消费者事务，按消费配置重试 |
+| Saga 补偿失败 | 记录补偿状态，继续重试或人工处理 |
 
-**第二，提交后执行不等于可靠执行。** `AFTER_COMMIT` 能控制监听器执行时机，但无法单独解决应用崩溃、消息丢失和重试恢复问题。
-
-**第三，消息事务不等于分布式数据库事务。** RabbitMQ、Kafka、RocketMQ 的事务能力各有适用范围，不能认为开启 MQ 事务就能回滚其他服务已经提交的 MySQL 事务。
-
-**第四，Outbox 解决可靠投递，幂等解决重复消费，Saga 解决跨服务业务补偿。** 三者承担不同职责，可以组合使用。
-
-**第五，优先使用最简单、能够满足一致性要求的方案。** 如果多个 Maven 模块运行在同一个 Spring Boot 应用内，并且操作同一个数据库，优先考虑同步事件与本地事务，而不是过早引入分布式事务架构。
+先根据业务是否允许丢失、是否跨服务、是否要求立即返回结果选择方案，再核对每个失败点的恢复入口。
 
 ### 官方文档与模式参考
 

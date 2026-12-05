@@ -12,6 +12,8 @@ tags:
 
 next-ai-draw-io 是一个结合 AI 与 draw.io 的图表生成工具，可以通过自然语言生成和修改 draw.io 图表，并支持多种 AI Provider。
 
+{/* truncate */}
+
 项目地址：
 
 ```text

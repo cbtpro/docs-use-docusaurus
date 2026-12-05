@@ -1,3 +1,15 @@
+ChatGPT:
+  label: ChatGPT
+  permalink: /chatgpt
+  description: ChatGPT 模式、桌面端操作、订阅额度与使用实践。
+Codex:
+  label: Codex
+  permalink: /codex
+  description: AI 编程、任务协作、代码审查与自动化工作流。
+AI:
+  label: AI
+  permalink: /ai
+  description: 人工智能工具、模型接口与工程应用。
 react:
   label: React
   permalink: /react
@@ -110,3 +122,107 @@ git:
   label: 用户体验
   permalink: /用户体验
   description: 减少点击、降低认知负担、提升效率的交互设计方法。
+createElement:
+  label: createElement
+  permalink: /create-element
+js:
+  label: JavaScript
+  permalink: /js
+dom:
+  label: DOM
+  permalink: /dom
+typescript:
+  label: TypeScript
+  permalink: /typescript
+setTimeout:
+  label: setTimeout
+  permalink: /set-timeout
+docusaurus:
+  label: Docusaurus
+  permalink: /docusaurus
+日历:
+  label: 日历
+  permalink: /日历
+组件:
+  label: 组件
+  permalink: /组件
+jvm:
+  label: JVM
+  permalink: /jvm
+垃圾回收:
+  label: 垃圾回收
+  permalink: /垃圾回收
+资源管理:
+  label: 资源管理
+  permalink: /资源管理
+cleaner:
+  label: Cleaner
+  permalink: /cleaner
+react-live:
+  label: React Live
+  permalink: /react-live
+设计原则:
+  label: 设计原则
+  permalink: /设计原则
+SOLID:
+  label: SOLID
+  permalink: /solid
+微服务:
+  label: 微服务
+  permalink: /微服务
+表单:
+  label: 表单
+  permalink: /表单
+工程实践:
+  label: 工程实践
+  permalink: /工程实践
+鲁棒性:
+  label: 鲁棒性
+  permalink: /鲁棒性
+权限:
+  label: 权限
+  permalink: /权限
+loading:
+  label: loading
+  permalink: /loading
+列表编辑:
+  label: 列表编辑
+  permalink: /列表编辑
+批量:
+  label: 批量
+  permalink: /批量
+动态表单:
+  label: 动态表单
+  permalink: /动态表单
+防抖:
+  label: 防抖
+  permalink: /防抖
+节流:
+  label: 节流
+  permalink: /节流
+性能优化:
+  label: 性能优化
+  permalink: /性能优化
+hola:
+  label: hola
+  permalink: /hola
+hello:
+  label: hello
+  permalink: /hello
+facebook:
+  label: Facebook
+  permalink: /facebook
+hooks:
+  label: Hooks
+  permalink: /hooks
+虚拟列表:
+  label: 虚拟列表
+  permalink: /虚拟列表
+每日一个库:
+  label: 每日一个库
+  permalink: /每日一个库
+  description: 每天认识一个开源库，从诞生、命名、用途到核心 API 与工程取舍。
+单元测试:
+  label: 单元测试
+  permalink: /单元测试
+  description: 隔离依赖、验证行为与编写可维护测试的方法。

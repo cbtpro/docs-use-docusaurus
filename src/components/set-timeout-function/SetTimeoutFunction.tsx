@@ -27,7 +27,7 @@ const CountdownTimer = forwardRef<CountdownTimerRef, Props>(
       onEnd = () => {},
       onStop = () => {},
       onCompleted = () => {},
-      onChange = () => {},
+      onChange = (_count: number, _isRunning: boolean) => {},
     },
     ref
   ) => {

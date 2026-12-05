@@ -33,12 +33,12 @@ function NumberBefore() {
   )
 }
 
-/** 改进后：滑块选范围 + 加减按钮微调 + 实时归一化显示 */
+/** 改进后：滑块选范围 + 加减按钮微调 + 实时计算结果显示 */
 function NumberAfter() {
   const [price, setPrice] = useState<number>(299)
   const [discount, setDiscount] = useState<number>(8.5)
 
-  const finalPrice = Math.round(price * (discount / 10))
+  const finalPrice = Number((price * (discount / 10)).toFixed(2))
 
   return (
     <Space direction="vertical" size={20} style={{ width: '100%' }}>
@@ -50,7 +50,7 @@ function NumberAfter() {
             style={{ width: 200 }}
             min={0}
             max={1000}
-            step={10}
+            step={1}
             value={price}
             onChange={setPrice}
           />
@@ -96,7 +96,7 @@ function NumberAfter() {
         </Space>
       </div>
 
-      {/* 归一化实时结果 */}
+      {/* 计算结果实时结果 */}
       <div
         style={{
           padding: 16,
@@ -108,7 +108,7 @@ function NumberAfter() {
         <Space size={24}>
           <Statistic title="原价" value={price} suffix="元" />
           <Statistic title="折扣" value={discount} suffix="折" />
-          <Statistic title="折后价" value={finalPrice} suffix="元" valueStyle={{ color: '#cf1322' }} />
+          <Statistic title="折后价" value={finalPrice} precision={2} suffix="元" valueStyle={{ color: '#cf1322' }} />
         </Space>
       </div>
     </Space>
@@ -118,12 +118,12 @@ function NumberAfter() {
 export default function NumberInputDemo() {
   return (
     <CompareDemo
-      title="数字输入：纯文本框 vs 滑块 + 加减按钮 + 归一化"
+      title="数字输入：纯文本框 vs 滑块 + 加减按钮 + 实时折后价"
       before={<NumberBefore />}
       after={<NumberAfter />}
-      desc="改进前用户得自己选范围、自己算结果、手动敲数字；改进后滑块快速选范围、加减按钮微调、归一化实时显示最终结果。"
+      desc="改进前用户得自己选范围、自己算结果、手动敲数字；改进后滑块快速选范围、加减按钮微调、实时显示折后价格。"
       beforeHint="自己想范围 → 手动敲数字 → 自己算结果"
-      afterHint="拖滑块选范围 → 加减按钮微调 → 实时看到归一化结果"
+      afterHint="拖滑块选范围 → 加减按钮微调 → 实时看到折后价格"
     />
   )
 }

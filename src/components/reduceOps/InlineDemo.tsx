@@ -99,8 +99,11 @@ function QuickEditAfter() {
   const [data, setData] = useState<Customer[]>(INITIAL)
   const [editing, setEditing] = useState<Customer | null>(null)
 
+  const [openId, setOpenId] = useState<string | null>(null)
+
   const handleQuickStatus = (row: Customer, status: string) => {
     setData((d) => d.map((c) => (c.id === row.id ? { ...c, status } : c)))
+    setOpenId(null)
     message.success(`已将「${row.name}」改为「${statusLabel(status)}」（模拟）`)
   }
 
@@ -111,6 +114,8 @@ function QuickEditAfter() {
       dataIndex: 'status',
       render: (s: string, row) => (
         <Popover
+          open={openId === row.id}
+          onOpenChange={(open) => setOpenId(open ? row.id : null)}
           trigger="click"
           placement="bottomLeft"
           content={
