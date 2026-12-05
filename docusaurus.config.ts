@@ -9,15 +9,6 @@ const config: Config = {
   title: 'Reactjs最佳实践',
   tagline: '记录中后台 CRUD 之外的工程细节',
   favicon: 'img/favicon.ico',
-  headTags: [
-    {
-      tagName: 'meta',
-      attributes: {
-        name: 'algolia-site-verification',
-        content: '15D29B8FF8E932A1',
-      },
-    },
-  ],
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
