@@ -50,13 +50,13 @@ function PermissionPanel({ status, setStatus }: {
       {
         key: 'audit',
         label: '审批',
-        permission: { codes: ['record:audit'] },
+        permission: { codes: ['record:audit'] as PermissionCode[] },
         onClick: () => message.info('审批流程触发'),
       },
       {
         key: 'export',
         label: '导出 PDF',
-        permission: { codes: ['record:export'] },
+        permission: { codes: ['record:export'] as PermissionCode[] },
         onClick: () => message.success('已生成 PDF'),
       },
     ]

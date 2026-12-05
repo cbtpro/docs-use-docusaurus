@@ -23,7 +23,7 @@ export default function Demo() {
       liveProps={{
         language: "ts",
         noInline: false,
-        typescript: true,
+        enableTypeScript: true,
       }}
     />
   );

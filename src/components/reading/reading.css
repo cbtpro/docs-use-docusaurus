@@ -1,0 +1,211 @@
+.article-outline {
+  --article-outline-text: #465973;
+  --article-outline-hover: #16243b;
+  --article-outline-accent: #2359be;
+  --article-outline-track: #ccd7e7;
+  --article-outline-border: #d8e1ee;
+  --article-outline-bg: #f3f6fb;
+  --article-outline-shadow: #16243b16;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  color: var(--article-outline-hover);
+}
+
+[data-theme='dark'] .article-outline {
+  --article-outline-text: #a9b9cf;
+  --article-outline-hover: #e9f1ff;
+  --article-outline-accent: #8eb6ff;
+  --article-outline-track: #3d4b61;
+  --article-outline-border: #323e50;
+  --article-outline-bg: #202735;
+  --article-outline-shadow: #0005;
+}
+
+.article-outline-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  color: var(--article-outline-text);
+  font-size: .8125rem;
+}
+
+.article-outline-title-icon {
+  flex: 0 0 16px;
+  height: 16px;
+  background:
+    linear-gradient(currentColor, currentColor) 2px 4px / 11px 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 2px 8px / 8px 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 2px 11px / 10px 1px no-repeat;
+}
+
+.article-outline-viewport {
+  position: relative;
+}
+
+.article-outline-panel {
+  max-height: max(60px, calc(100dvh - var(--ifm-navbar-height) - var(--reading-layout-top-height, 0px) - var(--reading-doc-top-height, 0px) - 114px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.article-outline-content { position: relative; }
+
+.article-outline-rail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--article-outline-track);
+  pointer-events: none;
+}
+
+.article-outline-rail-active {
+  stroke: var(--article-outline-accent);
+  clip-path: inset(var(--rail-start) 0 calc(100% - var(--rail-end)) 0);
+  transition: clip-path 150ms cubic-bezier(.4, 0, .2, 1);
+}
+
+.article-outline-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-outline-list .article-outline-list {
+  padding-inline-start: 12px;
+}
+
+.article-outline-link {
+  display: block;
+  padding: 6px 8px 6px 14px;
+  color: var(--article-outline-text);
+  font-size: .875rem;
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  transition: color .16s;
+}
+
+.article-outline-link:hover {
+  color: var(--article-outline-hover);
+}
+
+.article-outline-link[data-active], .article-outline-link[aria-current="location"] {
+  color: var(--article-outline-accent);
+}
+
+.article-outline-link:focus-visible {
+  outline-offset: -2px;
+}
+
+.article-outline-list--root > li:first-child > .article-outline-link {
+  padding-top: 0;
+}
+
+.article-outline-link[data-last] {
+  padding-bottom: 0;
+}
+
+.article-outline--compact {
+  position: sticky;
+  top: var(--ifm-navbar-height);
+  z-index: var(--reading-nav-z-index, 31);
+  width: 100%;
+  margin-block-end: 12px;
+  border-bottom: 1px solid var(--article-outline-border);
+  background: var(--article-outline-bg);
+}
+
+@media (min-width: 960px) {
+  .article-outline--compact {
+    top: calc(var(--ifm-navbar-height) + var(--reading-layout-top-height, 0px));
+  }
+}
+
+.article-outline-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: .8125rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+@media (any-pointer: coarse) {
+  .article-outline-toggle { min-height: 44px; }
+}
+
+.article-outline-chevron {
+  display: grid;
+  flex: 0 0 16px;
+  height: 16px;
+  place-items: center;
+  color: var(--article-outline-text);
+}
+
+.article-outline-chevron::before {
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  content: '';
+  transform: translateX(-1px) rotate(45deg);
+}
+
+.article-outline-toggle[aria-expanded="true"] .article-outline-chevron {
+  transform: rotate(90deg);
+}
+
+.article-outline-current {
+  overflow: hidden;
+  color: var(--article-outline-text);
+  text-overflow: ellipsis;
+}
+
+.article-outline-toggle[aria-expanded="true"] .article-outline-current {
+  visibility: hidden;
+}
+
+.article-outline--compact .article-outline-frame {
+  position: absolute;
+  inset: 100% 0 auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--article-outline-border);
+  background: var(--article-outline-bg);
+  box-shadow: 0 8px 16px var(--article-outline-shadow);
+}
+
+.article-outline--compact .article-outline-panel {
+  max-height: calc(50vh - 17px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-outline-link, .article-outline-rail-active { transition: none; }
+}
+
+
+.article-outline--desktop { padding: 0 0 0 12px; }
+.article-outline button { color: inherit; font: inherit; border: 0; background: transparent; }
+.article-outline-frame[hidden] { display: none; }
+.article-outline-link code { font-size: inherit; }
+@media (min-width: 997px) { .article-outline--compact { display: none; } }
+@media (max-width: 996px) { .article-outline--desktop { display: none; } }
+.article-reading-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; font-size: .8125rem; color: var(--ifm-color-emphasis-700); }
+.article-reading-actions button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border: 1px solid var(--ifm-color-emphasis-300); border-radius: 6px; background: var(--ifm-background-color); color: inherit; cursor: pointer; font: inherit; }
+.article-reading-actions button:hover { border-color: var(--ifm-color-primary); color: var(--ifm-color-primary); }
+.article-reading-actions button:focus-visible { outline: 2px solid var(--ifm-color-primary); outline-offset: 2px; }
+.article-outline--desktop { position: sticky; top: calc(var(--ifm-navbar-height) + 1rem); }
+.article-outline-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.article-outline-heading .article-outline-title { margin: 0; }
+.article-outline .article-outline-share { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 6px; border-radius: 5px; cursor: pointer; color: var(--article-outline-text); }
+.article-outline .article-outline-share:hover { background: var(--ifm-color-emphasis-200); }
+.article-outline .reading-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

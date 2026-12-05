@@ -45,12 +45,12 @@ function TransferAfter() {
   const [selectedKeys, setSelectedKeys] = useState<string[]>([])
 
   const handleChange: TransferProps['onChange'] = (keys) => {
-    setTargetKeys(keys)
+    setTargetKeys(keys.map(String))
     message.success(`已选 ${keys.length} 人（实时）`)
   }
 
   const handleSelectChange: TransferProps['onSelectChange'] = (sourceSelected, targetSelected) => {
-    setSelectedKeys([...sourceSelected, ...targetSelected])
+    setSelectedKeys([...sourceSelected, ...targetSelected].map(String))
   }
 
   return (

@@ -96,6 +96,9 @@ importers:
       '@types/lodash':
         specifier: 4.17.16
         version: 4.17.16
+      '@types/react':
+        specifier: 19.1.10
+        version: 19.1.10
       '@vitejs/plugin-vue':
         specifier: ^6.0.1
         version: 6.0.1(vite@7.1.3(@types/node@24.3.0)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.43.1))(vue@3.5.18(typescript@5.6.3))
@@ -837,7 +840,7 @@ packages:
     engines: {node: '>=6.9.0'}
 
   '@cbtpro/use-vue-component@https://codeload.github.com/cbtpro/use-vue-component/tar.gz/3c7dfa0fddd1d6373141f7efb12c2d9ea466f119':
-    resolution: {gitHosted: true, tarball: https://codeload.github.com/cbtpro/use-vue-component/tar.gz/3c7dfa0fddd1d6373141f7efb12c2d9ea466f119}
+    resolution: {gitHosted: true, integrity: sha512-19+22V/urBjmZr+9jGUDZp474QSAEvHVgPlHBFcHU45IyhbRP3WWAJ4li0IS2HaiGzQIc3QZmEugIMCaI3ISrQ==, tarball: https://codeload.github.com/cbtpro/use-vue-component/tar.gz/3c7dfa0fddd1d6373141f7efb12c2d9ea466f119}
     version: 0.0.1
 
   '@colors/colors@1.5.0':
@@ -1300,6 +1303,12 @@ packages:
 
   '@docusaurus/types@3.10.2':
     resolution: {integrity: sha512-B6rvfwIFSapUqUJjMriZswX13K8l5Z7AcmVE6uTEJpYddQieSTR12DsGaFtcZAIDsQd4p+0WTl0Vc6jmZK0Trw==}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
+
+  '@docusaurus/types@3.8.1':
+    resolution: {integrity: sha512-ZPdW5AB+pBjiVrcLuw3dOS6BFlrG0XkS2lDGsj8TizcnREQg3J8cjsgfDviszOk4CweNfwo1AEELJkYaMUuOPg==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
@@ -8094,7 +8103,7 @@ snapshots:
 
   '@docusaurus/module-type-aliases@3.8.1(@swc/core@1.15.47)(acorn@8.15.0)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)':
     dependencies:
-      '@docusaurus/types': 3.10.2(@swc/core@1.15.47)(acorn@8.15.0)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@docusaurus/types': 3.8.1(@swc/core@1.15.47)(acorn@8.15.0)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
       '@types/history': 4.7.11
       '@types/react': 19.1.10
       '@types/react-router-config': 5.0.11
@@ -8602,6 +8611,27 @@ snapshots:
       '@mdx-js/mdx': 3.1.0(acorn@8.15.0)
       '@types/history': 4.7.11
       '@types/mdast': 4.0.4
+      '@types/react': 19.1.10
+      commander: 5.1.0
+      joi: 17.13.3
+      react: 19.1.1
+      react-dom: 19.1.1(react@19.1.1)
+      react-helmet-async: '@slorber/react-helmet-async@1.3.0(react-dom@19.1.1(react@19.1.1))(react@19.1.1)'
+      utility-types: 3.11.0
+      webpack: 5.101.3(@swc/core@1.15.47)
+      webpack-merge: 5.10.0
+    transitivePeerDependencies:
+      - '@swc/core'
+      - acorn
+      - esbuild
+      - supports-color
+      - uglify-js
+      - webpack-cli
+
+  '@docusaurus/types@3.8.1(@swc/core@1.15.47)(acorn@8.15.0)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)':
+    dependencies:
+      '@mdx-js/mdx': 3.1.0(acorn@8.15.0)
+      '@types/history': 4.7.11
       '@types/react': 19.1.10
       commander: 5.1.0
       joi: 17.13.3

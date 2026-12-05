@@ -1,0 +1,172 @@
+
+[data-reading-article] [data-article-image-zoom] { cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+
+[data-reading-article] [data-article-image-zoom]:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 3px;
+}
+
+.article-image-gallery {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100%;
+  width: 100dvw;
+  height: 100%;
+  height: 100dvh;
+  box-sizing: border-box;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  border: 0;
+  background: #141618;
+  color: #f3f4f5;
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.article-image-gallery[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.article-image-gallery::backdrop { background: #141618; }
+
+.gallery-header,
+.gallery-footer {
+  align-items: center;
+  gap: clamp(6px, 2vw, 12px);
+  min-width: 0;
+  min-height: 54px;
+  padding-inline: clamp(12px, 3vw, 44px);
+}
+
+.gallery-header { display: flex; }
+.gallery-header h2 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .875rem;
+  font-weight: 500;
+  color: #d4d7db;
+}
+
+.gallery-header-action {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: .8125rem;
+}
+
+.gallery-footer { display: grid; grid-template-columns: auto minmax(0, 1fr) max-content; }
+.gallery-viewport { position: relative; min-width: 0; min-height: 0; }
+
+.gallery-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: zoom-out;
+}
+
+.gallery-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: scale-down;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gallery-image--active { visibility: visible; }
+
+.gallery-loading {
+  position: absolute;
+  inset: auto 16px 12px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.gallery-arrows { display: flex; grid-column: 1; gap: 4px; }
+.gallery-arrows button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #d4d7db;
+}
+
+.gallery-arrows button::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+}
+.gallery-prev::before { transform: translateX(2px) rotate(-135deg); }
+.gallery-next::before { transform: translateX(-2px) rotate(45deg); }
+@media (hover: hover) {
+  .gallery-arrows button:hover { background: #ffffff16; color: white; }
+}
+
+.article-image-gallery :is(button, a):focus-visible { outline: 2px solid #a8e0d8; outline-offset: -3px; }
+.gallery-counter {
+  grid-column: 3;
+  position: relative;
+  justify-self: end;
+  color: #c2c6ca;
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.reading-visually-hidden {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gallery-footer a, .image-error a { color: #b8e2db; text-decoration: underline; }
+.gallery-footer a {
+  grid-column: 2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .875rem;
+}
+
+.image-error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+.image-error a { display: inline-block; padding: 8px; pointer-events: auto; }
+
+.article-image-gallery button { border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.article-image-gallery h2 { margin: 0; border: 0; line-height: 1.5; }
+.article-image-gallery .gallery-header-action:hover { background: #ffffff16; }
