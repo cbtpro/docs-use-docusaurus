@@ -2,16 +2,40 @@
 title: Mac 常用操作
 authors: [cbtpro]
 slug: mac-common-operations
-description: Mac 常用操作速查：在 Finder（访达）中显示隐藏文件、复制当前目录或指定项目的路径，以及按路径快速跳转。
+description: Mac 常用操作速查：Finder 显示隐藏文件、复制路径、快速跳转目录，以及使用 Spotlight 启动应用、查找文件和计算换算。
 tags:
   - macOS
 ---
 
+## Spotlight（聚焦）：启动应用、查找文件
+
+**按 <kbd>⌘ Command</kbd> + <kbd>␣ 空格</kbd> 打开 Spotlight，输入应用名或文件关键词，用 <kbd>↑</kbd>、<kbd>↓</kbd> 选择结果，再按 <kbd>⏎ Enter</kbd> 打开。**
+
+{/* truncate */}
+
+<details>
+<summary>常见用法、计算换算与快捷键设置</summary>
+
+| 想做什么 | 输入示例 | 操作 |
+| --- | --- | --- |
+| 打开应用 | `终端`、`Safari` | 选中应用，按 <kbd>⏎ Enter</kbd> |
+| 查找文件或文件夹 | 文件名中的关键词，如 `周报`、`合同` | 在结果中确认名称和类型，再打开 |
+| 计算 | `128*6`、`1024/8` | 直接查看计算结果 |
+| 换算单位 | `5 英里转换为公里`、`32F` | 直接查看换算结果 |
+
+Spotlight 可以在其他应用前台时唤出，不必先切换到访达。再次按 <kbd>⌘ Command</kbd> + <kbd>␣ 空格</kbd> 可以关闭聚焦窗口。
+
+如果这组按键被输入法或其他软件占用，可到 **系统设置 → 键盘 → 键盘快捷键 → 聚焦** 查看或修改。
+
+找不到某个文件时，先确认文件名，并检查所在位置是否被排除在聚焦搜索范围外；新复制或新挂载的文件可能需要等待索引完成。
+
+参考：[Apple：通过聚焦查找所需内容](https://support.apple.com/zh-cn/guide/mac-help/mchlp1008/mac)、[聚焦中的计算和转换](https://support.apple.com/zh-cn/guide/mac-help/mchldd6ba066/mac)、[聚焦键盘快捷键](https://support.apple.com/zh-cn/guide/mac-help/mh26783/mac)。
+
+</details>
+
 ## Finder（访达）：显示或隐藏隐藏文件、文件夹
 
 **打开访达窗口，按 <kbd>⌘ Command</kbd> + <kbd>⇧ Shift</kbd> + <kbd>.</kbd>，即可显示隐藏文件和文件夹；再按一次恢复隐藏。**
-
-{/* truncate */}
 
 <details>
 <summary>按键位置、使用示例与操作范围</summary>
