@@ -1,3 +1,7 @@
+macOS:
+  label: macOS
+  permalink: /macos
+  description: Mac 常用操作、快捷键与系统设置。
 ChatGPT:
   label: ChatGPT
   permalink: /chatgpt
