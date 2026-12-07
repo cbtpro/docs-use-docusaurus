@@ -11,7 +11,7 @@ tags:
 
 日常聊天、处理文件、写代码，先选好工作模式。下面按使用顺序整理 macOS 桌面端的常用操作。
 
-<small>更新于 2026-12-06，以 macOS 桌面端为例。</small>
+<small>更新于 2026-12-07，以 macOS 桌面端为例。</small>
 
 {/* truncate */}
 
@@ -56,7 +56,7 @@ Work 和 Codex 都能调用工具。实际权限由当前会话的沙箱、审�
 提交信息使用中文，最后汇报提交哈希和验证结果。
 ```
 
-- **自动审批**：审核 Agent 判断某次命令或操作能否执行，仍可能拒绝。
+- **自动审批**：审核 Agent 处理需要审批的操作；已有权限的动作直接执行，审核仍可能拒绝请求。Computer use 的应用访问授权提示直接交给用户，不由审核 Agent 代批。
 - **代码审查**：检查实现中的逻辑错误、遗漏和回归，可以交给另一个 Agent。
 - **持续执行条件**：目标明确、权限满足、环境在线、额度充足；登录或验证码仍可能需要人工处理。
 - **提交范围**：本地提交、推送、合并 PR、部署应分别说明。
@@ -176,7 +176,7 @@ Work 和 Codex 都能调用工具。实际权限由当前会话的沙箱、审�
 
 生成推荐本身不额外收费，也不占用使用额度；发送消息后，仍按正常对话计算用量。
 
-参考：[OpenAI：输入框预测的开启方法、支持模型与适用条件](https://help.openai.com/en/articles/20001601-composer-predictions)。以上条件核对于 2026-12-06。
+参考：[OpenAI：输入框预测的开启方法、支持模型与适用条件](https://help.openai.com/en/articles/20001601-composer-predictions)。以上条件核对于 2026-12-07。
 
 </details>
 
@@ -409,7 +409,7 @@ Work 和 Codex 都支持子 Agent 工作流，具体可用性取决于账号和�
 | `/side` | 开一个临时侧边聊天，讨论细节 |
 | `/worktree` | 在新的 Git 工作树中运行聊天任务 |
 
-以上收录 **2026-12-06 官方桌面端文档列出的全部 28 条内置命令**。实际列表随模式、执行环境和账号权限变化；选中后，有的直接打开面板，有的需要填写任务内容。
+以上收录 **2026-12-07 官方桌面端文档列出的全部 28 条内置命令**。实际列表随模式、执行环境和账号权限变化；选中后，有的直接打开面板，有的需要填写任务内容。
 
 **`/` 用来选择命令，`$技能名` 用来指定技能。** 已启用的技能也会出现在 `/` 列表中，自定义提示词以 `/prompts:名称` 出现；这些条目随安装内容变化，不计入上面的 28 条。调用 Anatomy 时，可以直接输入 `$anatomy` 再描述任务。
 
@@ -528,6 +528,8 @@ MCP 的权限来自所连接的服务和账号。接入 Figma 不会让 Codex �
 2. 浏览器打开 Figma 授权页后，核对账号和权限，点击 **Allow access（允许访问）**。
 3. 返回 Codex，确认插件已连接，再用 `/mcp` 查看可用工具。
 
+**授权时登录的是独立的 Figma 账号，不是 ChatGPT 账号。** 没有 Figma 账号时，先在 [Figma 官网](https://www.figma.com/) 注册。即使用同一邮箱注册，两边的账号、订阅和权限也分别管理；能读取或编辑哪些设计文件，取决于此次授权的 Figma 账号。ChatGPT 订阅不包含 Figma 付费计划或席位。
+
 ![Figma 官方文档中的 Codex 插件安装入口](./images/figma-plugin-official.jpg)
 
 <small>图源：<a href="https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/">Figma 官方安装文档</a>，为官方界面示例。</small>
@@ -547,9 +549,11 @@ codex mcp add figma --url https://mcp.figma.com/mcp
 url = "https://mcp.figma.com/mcp"
 ```
 
+保存后点击 **Restart（重启）**；服务提示需要登录时，选择 **Authenticate（登录授权）**，完成 Figma 授权后再用 `/mcp` 检查连接。
+
 另一种方式是 Figma 桌面端的本地服务。在 Figma Design 文件中进入 **Dev Mode（开发模式）**（<kbd>⇧ Shift</kbd> + <kbd>D</kbd>），开启 **Enable desktop MCP server（启用桌面 MCP 服务器）**，再把 Codex 的服务地址设为 `http://127.0.0.1:3845/mcp`。使用期间保持 Figma 桌面端和服务开启；它需要符合条件的计划及 Dev / Full 席位，且不支持写入画布和把网页 UI 发送到 Figma。
 
-本节以官方远程服务为主。安装步骤见 [Figma 远程服务](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/)，本地方式见 [Figma 桌面服务](https://developers.figma.com/docs/figma-mcp-server/local-server-installation/)。
+本节以官方远程服务为主。安装步骤见 [Figma 远程服务](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/)，手动配置见 [OpenAI MCP 设置](https://learn.chatgpt.com/docs/extend/mcp#configure-in-the-chatgpt-desktop-app)，本地方式见 [Figma 桌面服务](https://developers.figma.com/docs/figma-mcp-server/local-server-installation/)。
 
 </details>
 
@@ -640,15 +644,17 @@ Work 和 Codex 共享用量机制；Chat 中的部分模型或功能另有限额
 
 ## 怎么重置额度
 
-**重置会把覆盖的额度恢复到 100%，让你继续使用；原有剩余额度不叠加，计划上限不变。赠送重置免费，购买即时重置则收费。**
+**免费重置是官方活动福利，不是未用完额度的返还。使用后，覆盖额度恢复到 100%，剩余量不叠加，计划上限不变；购买即时重置则收费。**
 
 <details>
-<summary>重置类型、未用次数、恢复时间与退款</summary>
+<summary>赠送条件、重置类型、恢复时间与退款</summary>
 
 | 问题 | 结论 |
 | --- | --- |
 | 重置有什么用？ | 不必等原定恢复时间，提前恢复所覆盖的用量 |
 | 是免费的吗？ | 官方赠送的重置免费；账号若有 **Buy an instant reset（购买即时重置）**，这是付费购买入口 |
+| 什么情况下赠送？ | 符合条件的邀请奖励，或面向指定账号的官方促销活动；以活动通知为准 |
+| 是之前没用完额度才赠送吗？ | 官方没有这条规则；未用完的额度不会兑换成重置次数 |
 | 会增加使用额度吗？ | 重置后可用量恢复，但不会提高计划上限，也不会把剩余量累加到 100% 以上 |
 | 没用完的额度会返还吗？ | 剩余的计划内用量不单独返还、结转或折现；重置后按恢复后的额度继续使用 |
 
@@ -656,13 +662,22 @@ Work 和 Codex 共享用量机制；Chat 中的部分模型或功能另有限额
 
 | 重置类型 | 怎么生效 |
 | --- | --- |
+| 正常周期恢复（订阅自带） | 到计划规定的时间自动恢复额度，不是额外赠送重置次数 |
 | **Banked reset（赠送的可留存重置）** | 先存入账号，在有效期内自行使用 |
 | **Automatic / global reset（赠送的自动重置）** | 直接作用于活动指定的账号和限额 |
-| **Purchased / instant reset（付费即时重置）** | 购买后立即生效，不能存起来等以后再用；是否可买及价格看账号页面 |
+| **Purchased / instant reset（付费即时重置）** | 仅向符合条件的 Plus / Pro 个人账号开放，购买后立即生效，不能留存；是否可买及价格看账号页面 |
+
+**赠送没有固定频率，也不是所有同档位账号都会收到。** 官方按每次活动确定接收账号、覆盖额度、发放时间和有效期；以前收到过，也不代表下次一定有。
+
+邀请奖励通常要求被邀请人接受邀请、符合资格、完成活动指定操作并通过检查，单纯发出邀请不会获得奖励。奖励可能是重置次数、使用积分或临时额外用量，具体看活动说明。
+
+想确认自己这次为什么获赠，先看活动通知。在 **Settings（设置）→ Usage & billing（用量与账单）→ Usage limit resets（用量限额重置）→ History（历史记录）** 可以查看可留存重置的收取和使用记录，但记录不显示获赠原因。
 
 使用赠送次数时，打开 **Settings（设置） → Usage & billing（用量与账单）**，选择可用重置，查看覆盖范围和到期时间后确认。“全局”也有活动指定范围，不代表所有账号、所有功能限额都恢复。
 
-手动使用可留存重置时，至少一项覆盖额度的剩余量需低于 **80%**；全部都在 80% 或以上时，次数会保留。若要开启 **Allow your assistant to use resets（允许助手使用重置）**，主要的 5 小时或周额度需剩余 **10% 或以下**。
+手动使用可留存重置时，至少一项覆盖额度的剩余量需低于 **80%**；全部都在 80% 或以上时，次数会保留。让助手使用可留存重置时，需要启用 **Allow your assistant to use resets（允许助手使用重置）**，并满足主要的 5 小时或周额度剩余 **10% 或以下**的条件。
+
+完整的可留存重置按计划覆盖不同用量：Go 为月额度，Plus 和 Business Standard 为 5 小时及周额度，Pro 100 / 200 / 500 为周额度；另设的模型或功能限额不随之恢复。
 
 **剩余用量和剩余重置次数是两回事：**
 
@@ -676,7 +691,7 @@ Work 和 Codex 共享用量机制；Chat 中的部分模型或功能另有限额
 
 **付费重置通常不退款。** 购买成功但用量没有恢复时，先刷新面板、核对账号，再带收据联系支持，不要为了测试重复购买。免费赠送次数过期、误用或使用后又遇到全局重置，官方也不补发或折现。
 
-参考：[重置规则](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex)、[付费即时重置与退款](https://help.openai.com/en/articles/20001507-paid-weekly-work-and-codex-rate-limit-resets)。
+参考：[重置规则](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex)、[桌面端邀请活动规则](https://help.openai.com/en/articles/20001271-chatgpt-desktop-referral-promotions)、[付费即时重置与退款](https://help.openai.com/en/articles/20001507-paid-weekly-work-and-codex-rate-limit-resets)。
 
 </details>
 
@@ -695,13 +710,13 @@ Work 和 Codex 共享用量机制；Chat 中的部分模型或功能另有限额
 
 个人计划有 Free、Go、Plus、Pro；组织计划有 Business、Enterprise、Edu。价格和税费见 [官方定价页](https://chatgpt.com/pricing/)。
 
-付费订阅通常需生效至少七天，订阅所有者还需拥有接收额度的 API 组织，并使用同一邮箱关联。在 ChatGPT 或 API Platform 的 Billing（账单） 中找到 API credits 福利入口激活。
+领取时，付费 Pro 或 Business 订阅必须已生效至少七天；免费试用和赠送订阅不符合条件。领取人需同时是订阅或 Business 工作区的所有者，以及接收额度的 API 组织所有者，并使用相同邮箱关联。在 ChatGPT 或 API Platform 的 **Billing（账单）** 中找到 **API credits（API 额度）** 福利入口激活。
 
 ![API Platform 的 Billing（账单） 页面显示 ChatGPT 订阅已关联](./images/api-benefit-linked.jpg)
 
 关联成功后会显示 **ChatGPT subscription linked（已关联 ChatGPT 订阅）**，符合条件的赠送额度计入该组织。
 
-首次额度按剩余周期折算，有到期日，不滚存。Business 有工作区上限，年付发放方式另有规定。各档位按上表领取。
+首次额度按当前账期剩余时间折算，未用完的额度不滚存。Business 的额度按工作区汇总，每月上限为 **500 美元**；预付年费的 Business 工作区一次发放全年额度，并在该年度账期结束时到期。激活后，订阅仍符合条件时，续费会自动发放下一期额度。
 
 这些额度不增加 ChatGPT 或登录态 Codex 的用量上限，也不能抵扣 Codex 的 API Key 用量。
 
@@ -726,9 +741,9 @@ Work 和 Codex 共享用量机制；Chat 中的部分模型或功能另有限额
 
 ![创建 API Key：设置名称、项目、有效期和权限](./images/api-key-create.jpg)
 
-创建表单中还可以设置每月支出限额。填好后点击 **Create secret key（创建密钥）**，生成的密钥只显示一次，及时保存。
+项目提供相应选项时，创建表单还可以设置 Key 的每月硬性支出限额。它与组织、项目的预算和提醒分开管理；提醒不会停止请求，硬限额执行也有延迟，实际消费可能略超。填好后点击 **Create secret key（创建密钥）**，生成的密钥只显示一次，及时保存。
 
-参考：[Key 安全说明](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)、[Key 与服务账号](https://developers.openai.com/api/docs/guides/api-keys)。
+参考：[Key 安全说明](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)、[Key 与服务账号](https://developers.openai.com/api/docs/guides/api-keys)、[项目与 Key 的支出限额](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform)。
 
 </details>
 
