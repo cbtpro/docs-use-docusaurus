@@ -1,0 +1,26 @@
+[
+  {
+    "id": "workbuddy",
+    "sourceFile": "zipper.html",
+    "sourceSha256": "b414d82052ad56989d78c9a59d5c42145b561b0e6b3c1220df64f26fea31d1e8",
+    "snapshotRecordedAt": "2026-12-07T11:01:38.679962+00:00"
+  },
+  {
+    "id": "trae",
+    "sourceFile": "zipper-demo.html",
+    "sourceSha256": "210177440dfb6728df03cd6f900f84be4ecd8e57bf83634f04d20e8c2ca50326",
+    "snapshotRecordedAt": "2026-12-07T11:01:38.680387+00:00"
+  },
+  {
+    "id": "chatgpt",
+    "sourceFile": "zipper-anatomy.html",
+    "sourceSha256": "d16bee6dffc5e04013f46e95e3b480dc4b0c66cfb231f589721db3ae7dab081b",
+    "snapshotRecordedAt": "2026-12-07T11:01:38.680392+00:00"
+  },
+  {
+    "id": "deepseek",
+    "sourceFile": "拉链-解剖图.html",
+    "sourceSha256": "277cfefb6d1ce434a89a3e54ac5778ad556fae0080ae55aa0ead1f676f755995",
+    "snapshotRecordedAt": "2026-12-07T11:01:38.680395+00:00"
+  }
+]

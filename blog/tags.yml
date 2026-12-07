@@ -230,3 +230,12 @@ hooks:
   label: 单元测试
   permalink: /单元测试
   description: 隔离依赖、验证行为与编写可维护测试的方法。
+
+SVG:
+  label: SVG
+  permalink: /svg
+  description: SVG 矢量图、交互图形与可视化实践。
+Anatomy:
+  label: Anatomy
+  permalink: /anatomy
+  description: 使用 Anatomy 技能制作可交互的机构与原理插画。
