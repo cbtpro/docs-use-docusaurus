@@ -54,6 +54,8 @@ export default function ReadingOutline({toc, className = '', minHeadingLevel = 2
     };
     const reflect = (id: string) => {
       if (!id || isRevealingHeading() || document.querySelector('dialog[open]')) return;
+      // Returning to an article without a valid chapter must keep its clean URL.
+      if (window.scrollY === 0 && !window.location.hash) return;
       const url = new URL(window.location.href); url.hash = id;
       if (url.href !== window.location.href) window.history.replaceState({...window.history.state}, '', url);
       lastWrite = performance.now();
@@ -180,8 +182,14 @@ export default function ReadingOutline({toc, className = '', minHeadingLevel = 2
   const title = items.find(({id}) => id === current)?.value ?? '';
   return <nav ref={nav} className={`article-outline ${compact ? 'article-outline--compact' : 'article-outline--desktop'} ${className}`} aria-label={compact ? '本页目录' : '目录'}>
     {compact ? <button ref={toggle} type="button" className="article-outline-toggle" aria-expanded={open} aria-controls={sectionId} onClick={() => setOpen(!open)}>
-      <span>本页目录</span><span className="article-outline-chevron" aria-hidden="true"/>
-      <span className="article-outline-current" dangerouslySetInnerHTML={{__html: title}}/>
+      {open ? <>
+        <span>本页目录</span><span className="article-outline-chevron" aria-hidden="true"/>
+        <span className="article-outline-current" dangerouslySetInnerHTML={{__html: title}}/>
+      </> : <>
+        <span className="article-outline-title-icon" aria-hidden="true"/><span className="article-outline-label">本页目录</span>
+        <span className="article-outline-current" dangerouslySetInnerHTML={{__html: title}}/>
+        <span className="article-outline-chevron" aria-hidden="true"/>
+      </>}
     </button> : <div className="article-outline-heading"><p className="article-outline-title"><span className="article-outline-title-icon"/>目录</p>{shareButton}</div>}
     <span className="reading-visually-hidden" role="status">{shareStatus}</span>
     <div id={sectionId} className="article-outline-frame" hidden={compact && !open}>

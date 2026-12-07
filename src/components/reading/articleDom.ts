@@ -52,17 +52,33 @@ export async function revealHeading(heading: HTMLElement): Promise<void> {
 }
 
 export function headingOffset() {
-  return (document.querySelector<HTMLElement>('.navbar')?.getBoundingClientRect().height ?? 60) + 20;
+  const navbar = document.querySelector<HTMLElement>('.navbar')?.getBoundingClientRect().height ?? 60;
+  const compact = document.querySelector<HTMLElement>('.article-outline--compact');
+  if (compact?.getClientRects().length) {
+    const stickyTop = Number.parseFloat(getComputedStyle(compact).top);
+    return Math.max(navbar, Number.isFinite(stickyTop) ? stickyTop : navbar) + compact.getBoundingClientRect().height + 20;
+  }
+  return navbar + 20;
 }
 
 export function revealHash() {
+  // Keep browser text-fragment links intact; they need not name a DOM element.
+  const fragment = window.location.hash.slice(1).split(':~:')[0];
+  if (!fragment) return;
+  const fallback = () => {
+    const url = new URL(window.location.href);
+    url.hash = '';
+    window.history.replaceState(window.history.state, '', url);
+    window.scrollTo({top: 0, behavior: 'instant'});
+  };
   let id: string;
-  try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
+  try { id = decodeURIComponent(fragment); } catch { fallback(); return; }
   const heading = document.getElementById(id);
-  if (!heading || heading.getClientRects().length) return;
+  if (!heading) { fallback(); return; }
+  if (heading.getClientRects().length) return;
   void revealHeading(heading).then(() => {
     let current = '';
-    try {current = decodeURIComponent(window.location.hash.slice(1));} catch {return;}
+    try {current = decodeURIComponent(window.location.hash.slice(1).split(':~:')[0]);} catch {return;}
     if (heading.isConnected && current === id) {
       window.scrollTo({top: heading.getBoundingClientRect().top + window.scrollY - headingOffset()});
     }

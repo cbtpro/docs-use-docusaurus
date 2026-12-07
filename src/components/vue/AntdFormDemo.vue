@@ -20,7 +20,6 @@
 <script setup>
 import { ref } from 'vue';
 import { Button, Input, Modal, Space } from 'ant-design-vue';
-import 'ant-design-vue/dist/reset.css';
 
 const name = ref('');
 const submittedName = ref('');

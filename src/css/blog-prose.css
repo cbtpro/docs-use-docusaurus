@@ -1,0 +1,94 @@
+/* Only prose roots are selected: embedded React/Vue examples keep their own layout. */
+.markdown.blog-prose {
+  --ifm-leading: 1.25rem;
+  --ifm-list-item-margin: .4rem;
+  --ifm-heading-line-height: 1.4;
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  overflow-wrap: break-word;
+}
+
+article:has(.blog-prose) > header h1 {
+  font-size: clamp(1.8rem, 3vw, 2.375rem);
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: .8rem;
+  text-wrap: balance;
+}
+
+.markdown.blog-prose > :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 650;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.markdown.blog-prose > h2 {font-size: 1.6rem; margin: 2.6rem 0 .9rem;}
+.markdown.blog-prose > h3 {font-size: 1.25rem; margin: 1.9rem 0 .7rem;}
+.markdown.blog-prose > :is(h4, h5, h6) {font-size: 1.0625rem; margin: 1.5rem 0 .6rem;}
+.markdown.blog-prose > h2 + h3 {margin-top: 1.2rem;}
+
+/* The second root is Docusaurus Details' Collapsible content wrapper. */
+:is(.blog-prose, .blog-prose > details > div > div) > :is(p, ul, ol, blockquote, table, pre) {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+:is(.blog-prose, .blog-prose > details > div > div) > :is(ul, ol) {
+  padding-left: 1.5em;
+}
+:is(.blog-prose, .blog-prose > details > div > div) > :is(ul, ol) li + li {
+  margin-top: .4rem;
+}
+:is(.blog-prose, .blog-prose > details > div > div) > :is(ul, ol) li > p {
+  margin-block: .45rem;
+}
+:is(.blog-prose, .blog-prose > details > div > div) > p > strong:only-child {
+  font-weight: 600;
+}
+:is(.blog-prose, .blog-prose > details > div > div) > :is(p, ul, ol) a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+:is(.blog-prose, .blog-prose > details > div > div) > blockquote {
+  border-left: 3px solid var(--ifm-color-emphasis-300);
+  padding: .25rem 1rem;
+  color: var(--ifm-color-emphasis-700);
+}
+:is(.blog-prose, .blog-prose > details > div > div) > table {
+  font-size: .9em;
+  line-height: 1.7;
+}
+:is(.blog-prose, .blog-prose > details > div > div) > table :is(th, td) {
+  padding: .65rem .8rem;
+  vertical-align: top;
+  border-color: var(--ifm-color-emphasis-200);
+}
+:is(.blog-prose, .blog-prose > details > div > div) > table th {
+  text-align: left;
+  background: var(--ifm-color-emphasis-100);
+}
+:is(.blog-prose, .blog-prose > details > div > div) > :is(p, ul, ol, table) code {
+  font-size: .87em;
+  padding: .12em .32em;
+}
+
+.blog-prose > details.alert {
+  --docusaurus-details-decoration-color: var(--ifm-color-emphasis-500);
+  margin: 0 0 1.35rem;
+  padding: .8rem 1rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 8px;
+  background: var(--ifm-color-emphasis-100);
+  box-shadow: none;
+  color: var(--ifm-font-color-base);
+  font-size: .94em;
+  line-height: 1.8;
+}
+.blog-prose > details > summary {font-weight: 500;}
+.blog-prose > details > summary::before {top: .7em;}
+.blog-prose > details > div > div > :last-child {margin-bottom: 0;}
+
+@media (max-width: 996px) {
+  .markdown.blog-prose {font-size: 1rem; line-height: 1.85;}
+  .markdown.blog-prose > h2 {font-size: 1.45rem; margin-top: 2.1rem;}
+  .markdown.blog-prose > h3 {font-size: 1.2rem; margin-top: 1.6rem;}
+}

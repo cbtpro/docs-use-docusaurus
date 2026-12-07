@@ -122,9 +122,7 @@
 }
 
 @media (min-width: 960px) {
-  .article-outline--compact {
-    top: calc(var(--ifm-navbar-height) + var(--reading-layout-top-height, 0px));
-  }
+  .article-outline--compact {top: calc(var(--ifm-navbar-height) + var(--reading-layout-top-height, 0px));}
 }
 
 .article-outline-toggle {
@@ -139,42 +137,15 @@
   text-align: left;
   white-space: nowrap;
 }
-
-@media (any-pointer: coarse) {
-  .article-outline-toggle { min-height: 44px; }
-}
-
-.article-outline-chevron {
-  display: grid;
-  flex: 0 0 16px;
-  height: 16px;
-  place-items: center;
-  color: var(--article-outline-text);
-}
-
+@media (any-pointer: coarse) {.article-outline-toggle {min-height: 44px;}}
+.article-outline-chevron {display: grid; flex: 0 0 16px; height: 16px; place-items: center; color: var(--article-outline-text);}
 .article-outline-chevron::before {
-  width: 6px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 1.5px 1.5px 0 0;
-  content: '';
-  transform: translateX(-1px) rotate(45deg);
+  width: 6px; height: 6px; border: solid currentColor; border-width: 1.5px 1.5px 0 0;
+  content: ''; transform: translateX(-1px) rotate(45deg);
 }
-
-.article-outline-toggle[aria-expanded="true"] .article-outline-chevron {
-  transform: rotate(90deg);
-}
-
-.article-outline-current {
-  overflow: hidden;
-  color: var(--article-outline-text);
-  text-overflow: ellipsis;
-}
-
-.article-outline-toggle[aria-expanded="true"] .article-outline-current {
-  visibility: hidden;
-}
-
+.article-outline-toggle[aria-expanded="true"] .article-outline-chevron {transform: rotate(90deg);}
+.article-outline-current {overflow: hidden; color: var(--article-outline-text); text-overflow: ellipsis;}
+.article-outline-toggle[aria-expanded="true"] .article-outline-current {visibility: hidden;}
 .article-outline--compact .article-outline-frame {
   position: absolute;
   inset: 100% 0 auto;
@@ -183,10 +154,29 @@
   background: var(--article-outline-bg);
   box-shadow: 0 8px 16px var(--article-outline-shadow);
 }
+.article-outline--compact .article-outline-panel {max-height: calc(50vh - 17px);}
 
-.article-outline--compact .article-outline-panel {
-  max-height: calc(50vh - 17px);
+/* The compact redesign applies only while the menu is collapsed. */
+.article-outline--compact:has(> .article-outline-toggle[aria-expanded="false"]) {
+  top: calc(var(--ifm-navbar-height) + var(--reading-layout-top-height, 0px) + 8px);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+  box-shadow: 0 2px 8px #00000006;
 }
+.article-outline--compact .article-outline-toggle[aria-expanded="false"] {
+  gap: 9px;
+  padding: 4px 10px;
+  border-radius: inherit;
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+.article-outline-toggle[aria-expanded="false"] .article-outline-title-icon {flex-basis: 14px; height: 14px; color: var(--ifm-color-emphasis-600);}
+.article-outline-label {flex: 0 0 auto; color: var(--ifm-color-emphasis-600); font-size: .75rem;}
+.article-outline--compact .article-outline-toggle[aria-expanded="false"]:focus-visible {outline: 2px solid var(--ifm-color-primary); outline-offset: 2px;}
+.article-outline-toggle[aria-expanded="false"] .article-outline-current {flex: 1; min-width: 0; color: var(--ifm-font-color-base); font-weight: 500;}
+.article-outline-toggle[aria-expanded="false"] .article-outline-chevron {flex-basis: 12px;}
+.article-outline-toggle[aria-expanded="false"] .article-outline-chevron::before {width: 5px; height: 5px; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);}
 
 @media (prefers-reduced-motion: reduce) {
   .article-outline-link, .article-outline-rail-active { transition: none; }
@@ -209,3 +199,16 @@
 .article-outline .article-outline-share { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 6px; border-radius: 5px; cursor: pointer; color: var(--article-outline-text); }
 .article-outline .article-outline-share:hover { background: var(--ifm-color-emphasis-200); }
 .article-outline .reading-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Native hash links need the same clearance as the outline's scrollTo. */
+@media (max-width: 996px) {
+  body:has(.article-outline--compact) [data-reading-article] .markdown :is(h1, h2, h3, h4, h5, h6)[id] {
+    --reading-compact-anchor-height: 38px;
+    scroll-margin-top: calc(var(--ifm-navbar-height) + var(--reading-layout-top-height, 0px) + var(--reading-compact-anchor-height) + 8px + 20px);
+  }
+}
+@media (max-width: 996px) and (any-pointer: coarse) {
+  body:has(.article-outline--compact) [data-reading-article] .markdown :is(h1, h2, h3, h4, h5, h6)[id] {
+    --reading-compact-anchor-height: 46px;
+  }
+}

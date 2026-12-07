@@ -55,12 +55,11 @@ import { uvc } from 'use-vue-component';
 
 ## 跟 ant-design-vue 交互
 
-Vue 单文件组件内部可以独立用 `ant-design-vue`,在 `<script setup>` 里 `import` 需要的组件,模板里用 PascalCase 写法(`<Button>` 而不是 `<a-button>`),样式通过 `import 'ant-design-vue/dist/reset.css'` 引入。下面三个示例都通过 `uvc` 转换后在 MDX 里渲染。
+Vue 单文件组件内部可以独立用 `ant-design-vue`,在 `<script setup>` 里 `import` 需要的组件,模板里用 PascalCase 写法(`<Button>` 而不是 `<a-button>`),组件样式由 ant-design-vue 按需生成。文档站已有全局排版样式，不要再引入 `ant-design-vue/dist/reset.css`，它会覆盖整站的字体、行距和标题间距。下面三个示例都通过 `uvc` 转换后在 MDX 里渲染。
 
 ```html
 // Vue 组件内部用 ant-design-vue
 import { Button, Modal, Input } from 'ant-design-vue';
-import 'ant-design-vue/dist/reset.css';
 ```
 
 import buttonCounter from '@site/src/components/vue/AntdButtonCounter.vue';

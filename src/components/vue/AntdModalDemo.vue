@@ -18,7 +18,6 @@
 <script setup>
 import { ref } from 'vue';
 import { Button, Modal, Space } from 'ant-design-vue';
-import 'ant-design-vue/dist/reset.css';
 
 const visible = ref(false);
 const time = ref('');

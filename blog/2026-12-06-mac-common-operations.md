@@ -2,14 +2,18 @@
 title: Mac 常用操作
 authors: [cbtpro]
 slug: mac-common-operations
+toc_min_heading_level: 2
+toc_max_heading_level: 3
 description: 按日常办公使用频率整理 Mac 常用操作：应用与窗口切换、Spotlight、文件管理、截屏录屏、分屏、多桌面、PDF、隔空投送和外接显示器。
 tags:
   - macOS
 ---
 
-按日常使用频率整理，先看应用切换、搜索和文件操作。快捷键以系统默认设置为例。
+按应用操作、文件管理、窗口整理、截屏与文件处理、安全与故障处理分类，常用操作放在各类前面。快捷键以系统默认设置为例。
 
-## 切换应用与同一应用的窗口
+## 应用与日常操作
+
+### 切换应用与同一应用的窗口
 
 **<kbd>⌘ Command</kbd> + <kbd>⇥ Tab</kbd> 切换应用；<kbd>⌘ Command</kbd> + <kbd>&#96; 反引号</kbd> 切换同一应用的窗口。**
 
@@ -26,7 +30,7 @@ tags:
 
 </details>
 
-## Spotlight（聚焦）：启动应用、查找文件
+### Spotlight（聚焦）：启动应用、查找文件
 
 **按 <kbd>⌘ Command</kbd> + <kbd>␣ 空格</kbd> 打开 Spotlight，输入应用名或文件关键词，用 <kbd>↑</kbd>、<kbd>↓</kbd> 选择结果，再按 <kbd>⏎ Return</kbd> 打开。**
 
@@ -54,24 +58,7 @@ Spotlight 可以在其他应用前台时唤出，不必先切换到访达。再�
 
 </details>
 
-## 快速预览文件
-
-**在访达中选中文件，按 <kbd>␣ 空格</kbd> 预览，再按一次关闭。**
-
-<details>
-<summary>适合预览的文件与打开方式</summary>
-
-![选中文本文件后按空格打开快速查看](./assets/mac-common-operations/quick-look.png)
-
-<small>实拍：按空格查看文稿内容，再按空格关闭。</small>
-
-图片、PDF、文本和视频等常见格式可以直接查看；不支持的格式可能只显示文件信息。需要编辑时，再从预览窗口打开对应应用。
-
-参考：[Apple 使用说明](https://support.apple.com/zh-cn/guide/mac-pro/apddf030866a/mac)。
-
-</details>
-
-## 关闭窗口与退出应用
+### 关闭窗口与退出应用
 
 **<kbd>⌘ Command</kbd> + <kbd>W</kbd> 关闭当前标签页或窗口；<kbd>⌘ Command</kbd> + <kbd>Q</kbd> 退出当前应用。**
 
@@ -84,7 +71,7 @@ Spotlight 可以在其他应用前台时唤出，不必先切换到访达。再�
 
 </details>
 
-## 粘贴文字并匹配目标样式
+### 粘贴文字并匹配目标样式
 
 **在支持的应用中，按 <kbd>⌥ Option</kbd> + <kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>V</kbd>，让粘贴的文字沿用目标文稿的样式。**
 
@@ -99,125 +86,7 @@ Spotlight 可以在其他应用前台时唤出，不必先切换到访达。再�
 
 </details>
 
-## 截屏与录屏
-
-**<kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>4</kbd> 框选截屏；<kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>5</kbd> 打开截屏和录屏工具栏。**
-
-<details>
-<summary>全屏、窗口截屏与保存位置</summary>
-
-- 全屏截屏：<kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>3</kbd>。
-- 窗口截屏：先按 <kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>4</kbd>，再按 <kbd>␣ 空格</kbd>，点击目标窗口。
-- 录屏：在工具栏选择录制整个屏幕或选定部分，完成后点击菜单栏的停止按钮。
-- 保存位置、倒计时和录音麦克风：在工具栏的“选项”中设置。
-
-录屏工具栏中的麦克风选项用于收录麦克风声音，不代表能录到系统内播放的声音。
-
-截图默认保存为文件；截屏时额外按住 <kbd>⌃ Control</kbd>，可将截图复制到剪贴板。取消当前截屏选择可按 <kbd>⎋ Esc</kbd>。
-
-参考：[Apple 使用说明](https://support.apple.com/zh-cn/102650)。
-
-</details>
-
-## 复制与移动文件
-
-**先选中文件按 <kbd>⌘ Command</kbd> + <kbd>C</kbd>；到目标目录按 <kbd>⌘ Command</kbd> + <kbd>V</kbd> 复制，或按 <kbd>⌥ Option</kbd> + <kbd>⌘ Command</kbd> + <kbd>V</kbd> 移动。**
-
-<details>
-<summary>移动流程与结果确认</summary>
-
-![演示文件从收件箱移动到归档目录](./assets/mac-common-operations/move-files.gif)
-
-<small>实拍关键帧：在“收件箱”复制，前往“归档”后按 <kbd>⌥ Option</kbd> + <kbd>⌘ Command</kbd> + <kbd>V</kbd>，三个文件出现在目标目录。动图循环展示移动前后，并非反复移动文件。</small>
-
-在访达中，先拷贝项目，再到目标目录执行“将项目移到这里”。移动成功后，项目会出现在目标位置，原位置不再保留该项目。
-
-跨磁盘移动可能需要较长时间；等待操作完成，再断开磁盘。遇到同名文件时，先看清合并、替换或保留两者的提示。
-
-参考：[Apple 使用说明](https://support.apple.com/zh-cn/102650)。
-
-</details>
-
-## 文件重命名与批量重命名
-
-**选中一个文件按 <kbd>⏎ Return</kbd> 重命名；选中多个文件后右键选择“重新命名”。**
-
-<details>
-<summary>批量命名方式与扩展名</summary>
-
-![访达的批量重命名对话框](./assets/mac-common-operations/finder-batch-rename.png)
-
-<small>实拍：选中三个演示文件后打开“重新命名”，可替换名称中的文字。</small>
-
-单个文件输入新名称后，再按 <kbd>⏎ Return</kbd> 确认。
-
-批量重命名可以替换名称中的文字、添加文字，或按名称与编号统一格式。先检查示例名称，再执行。修改名称时保留原扩展名，如 `.pdf`、`.png`。
-
-参考：[Apple 使用说明](https://support.apple.com/zh-cn/guide/mac-help/mchlp1144/mac)。
-
-</details>
-
-## Finder（访达）：快速跳转到目标目录
-
-**按 <kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>G</kbd>，输入或粘贴文件夹路径，再按 <kbd>⏎ Return</kbd> 前往。**
-
-<details>
-<summary>常用路径与复制后跳转</summary>
-
-![在前往文件夹中输入目标路径](./assets/mac-common-operations/finder-go-to.png)
-
-<small>实拍：输入演示目录，按 <kbd>⏎ Return</kbd> 打开；`/tmp` 会解析为 `/private/tmp`。</small>
-
-菜单入口是 **前往 → 前往文件夹**。例如：
-
-| 路径 | 目标位置 |
-| --- | --- |
-| `~` | 当前用户的个人文件夹 |
-| `~/Downloads` | 下载文件夹 |
-| `~/Library` | 当前用户的资源库 |
-| `/Volumes` | 挂载的磁盘和卷 |
-
-已经复制了目标文件夹路径时，按 <kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>G</kbd>，再按 <kbd>⌘ Command</kbd> + <kbd>V</kbd> 粘贴，最后按 <kbd>⏎ Return</kbd>。
-
-参考：[Apple：直接前往特定文件夹](https://support.apple.com/zh-cn/guide/mac-help/mchlp1236/mac)、[Mac 键盘快捷键](https://support.apple.com/zh-cn/102650)。
-
-</details>
-
-## 快速锁屏
-
-**离开电脑前按 <kbd>⌃ Control</kbd> + <kbd>⌘ Command</kbd> + <kbd>Q</kbd>，立即锁定屏幕。**
-
-<details>
-<summary>锁屏与任务运行</summary>
-
-锁屏会锁定当前会话，已打开的应用通常保持运行。解锁后回到原来的工作。
-
-锁屏后电脑仍可能睡眠。下载、构建等长任务是否继续，还取决于电源、睡眠设置和应用本身。
-
-参考：[Apple 使用说明](https://support.apple.com/zh-cn/102650)。
-
-</details>
-
-## 窗口分屏与平铺
-
-**把指针停在窗口左上角的绿色按钮上，选择左右平铺或分屏布局，方便同时查看两个窗口。**
-
-<details>
-<summary>新版平铺与全屏分屏的区别</summary>
-
-![Mac 桌面上的四个平铺窗口](./assets/mac-common-operations/window-tiling-official.png)
-
-<small>图源：<a href="https://support.apple.com/en-cn/guide/mac-help/mchlef287e5d/mac">Apple 窗口平铺使用手册</a>。</small>
-
-macOS Sequoia 15 及后续版本支持将窗口拖到屏幕左、右边缘进行平铺；也可通过绿色按钮菜单或“窗口”菜单选择布局。
-
-“分屏浏览”会把两个应用放进一个全屏空间；桌面平铺则仍在当前桌面。不同系统版本、应用支持的选项可能不同。
-
-参考：[Apple 使用说明](https://support.apple.com/en-cn/guide/mac-help/mchlef287e5d/mac)。
-
-</details>
-
-## 触控板常用手势
+### 触控板常用手势
 
 **双指滚动、双指辅助点按；用三指或四指手势查看窗口、切换桌面。**
 
@@ -244,26 +113,64 @@ macOS Sequoia 15 及后续版本支持将窗口拖到屏幕左、右边缘进行
 
 </details>
 
-## 多桌面：按工作场景整理窗口
+## Finder 文件管理
 
-**按 <kbd>⌃ Control</kbd> + <kbd>↑</kbd> 打开调度中心，在顶部添加桌面；用 <kbd>⌃ Control</kbd> + <kbd>←</kbd> / <kbd>→</kbd> 切换。**
+### 快速预览文件
+
+**在访达中选中文件，按 <kbd>␣ 空格</kbd> 预览，再按一次关闭。**
 
 <details>
-<summary>创建桌面、移动窗口与关闭桌面</summary>
+<summary>适合预览的文件与打开方式</summary>
 
-![更多手势中配置调度中心与切换全屏应用](./assets/mac-common-operations/trackpad-more-gestures.png)
+![选中文本文件后按空格打开快速查看](./assets/mac-common-operations/quick-look.png)
 
-<small>实拍：本机使用四指手势，其他设备可按设置选择三指或四指。</small>
+<small>实拍：按空格查看文稿内容，再按空格关闭。</small>
 
-将指针移到调度中心顶部的空间栏，点击 **＋** 添加桌面，再把窗口拖到对应桌面。
+图片、PDF、文本和视频等常见格式可以直接查看；不支持的格式可能只显示文件信息。需要编辑时，再从预览窗口打开对应应用。
 
-将指针停在桌面缩略图上，点击关闭按钮可移除该桌面，其中的普通窗口会移到其他桌面。应用本身不会因此退出。
-
-参考：[Apple 使用说明](https://support.apple.com/zh-cn/guide/mac-help/mh14112/mac)。
+参考：[Apple 使用说明](https://support.apple.com/zh-cn/guide/mac-pro/apddf030866a/mac)。
 
 </details>
 
-## 查看文件信息
+### 复制与移动文件
+
+**先选中文件按 <kbd>⌘ Command</kbd> + <kbd>C</kbd>；到目标目录按 <kbd>⌘ Command</kbd> + <kbd>V</kbd> 复制，或按 <kbd>⌥ Option</kbd> + <kbd>⌘ Command</kbd> + <kbd>V</kbd> 移动。**
+
+<details>
+<summary>移动流程与结果确认</summary>
+
+![演示文件从收件箱移动到归档目录](./assets/mac-common-operations/move-files.gif)
+
+<small>实拍关键帧：在“收件箱”复制，前往“归档”后按 <kbd>⌥ Option</kbd> + <kbd>⌘ Command</kbd> + <kbd>V</kbd>，三个文件出现在目标目录。动图循环展示移动前后，并非反复移动文件。</small>
+
+在访达中，先拷贝项目，再到目标目录执行“将项目移到这里”。移动成功后，项目会出现在目标位置，原位置不再保留该项目。
+
+跨磁盘移动可能需要较长时间；等待操作完成，再断开磁盘。遇到同名文件时，先看清合并、替换或保留两者的提示。
+
+参考：[Apple 使用说明](https://support.apple.com/zh-cn/102650)。
+
+</details>
+
+### 文件重命名与批量重命名
+
+**选中一个文件按 <kbd>⏎ Return</kbd> 重命名；选中多个文件后右键选择“重新命名”。**
+
+<details>
+<summary>批量命名方式与扩展名</summary>
+
+![访达的批量重命名对话框](./assets/mac-common-operations/finder-batch-rename.png)
+
+<small>实拍：选中三个演示文件后打开“重新命名”，可替换名称中的文字。</small>
+
+单个文件输入新名称后，再按 <kbd>⏎ Return</kbd> 确认。
+
+批量重命名可以替换名称中的文字、添加文字，或按名称与编号统一格式。先检查示例名称，再执行。修改名称时保留原扩展名，如 `.pdf`、`.png`。
+
+参考：[Apple 使用说明](https://support.apple.com/zh-cn/guide/mac-help/mchlp1144/mac)。
+
+</details>
+
+### 查看文件信息
 
 **在访达中选中文件或文件夹，按 <kbd>⌘ Command</kbd> + <kbd>I</kbd> 查看大小、位置、打开方式和权限。**
 
@@ -282,7 +189,33 @@ macOS Sequoia 15 及后续版本支持将窗口拖到屏幕左、右边缘进行
 
 </details>
 
-## Finder（访达）：复制指定文件夹或文件的路径
+### Finder（访达）：快速跳转到目标目录
+
+**按 <kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>G</kbd>，输入或粘贴文件夹路径，再按 <kbd>⏎ Return</kbd> 前往。**
+
+<details>
+<summary>常用路径与复制后跳转</summary>
+
+![在前往文件夹中输入目标路径](./assets/mac-common-operations/finder-go-to.png)
+
+<small>实拍：输入演示目录，按 <kbd>⏎ Return</kbd> 打开；`/tmp` 会解析为 `/private/tmp`。</small>
+
+菜单入口是 **前往 → 前往文件夹**。例如：
+
+| 路径 | 目标位置 |
+| --- | --- |
+| `~` | 当前用户的个人文件夹 |
+| `~/Downloads` | 下载文件夹 |
+| `~/Library` | 当前用户的资源库 |
+| `/Volumes` | 挂载的磁盘和卷 |
+
+已经复制了目标文件夹路径时，按 <kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>G</kbd>，再按 <kbd>⌘ Command</kbd> + <kbd>V</kbd> 粘贴，最后按 <kbd>⏎ Return</kbd>。
+
+参考：[Apple：直接前往特定文件夹](https://support.apple.com/zh-cn/guide/mac-help/mchlp1236/mac)、[Mac 键盘快捷键](https://support.apple.com/zh-cn/102650)。
+
+</details>
+
+### Finder（访达）：复制指定文件夹或文件的路径
 
 **先选中文件夹或文件，再按 <kbd>⌥ Option</kbd> + <kbd>⌘ Command</kbd> + <kbd>C</kbd>，复制它的完整路径。**
 
@@ -297,7 +230,7 @@ macOS Sequoia 15 及后续版本支持将窗口拖到屏幕左、右边缘进行
 
 </details>
 
-## Finder（访达）：复制当前目录路径
+### Finder（访达）：复制当前目录路径
 
 **如果窗口底部没有路径栏，按 <kbd>⌥ Option</kbd> + <kbd>⌘ Command</kbd> + <kbd>P</kbd> 显示；右键点击当前文件夹名称，选择“将……拷贝为路径名称”。**
 
@@ -316,7 +249,7 @@ macOS Sequoia 15 及后续版本支持将窗口拖到屏幕左、右边缘进行
 
 </details>
 
-## Finder（访达）：显示或隐藏隐藏文件、文件夹
+### Finder（访达）：显示或隐藏隐藏文件、文件夹
 
 **打开访达窗口，按 <kbd>⌘ Command</kbd> + <kbd>⇧ Shift</kbd> + <kbd>.</kbd>，即可显示隐藏文件和文件夹；再按一次恢复隐藏。**
 
@@ -338,44 +271,47 @@ macOS Sequoia 15 及后续版本支持将窗口拖到屏幕左、右边缘进行
 
 </details>
 
-## 隔空投送：向附近的 Apple 设备传文件
+## 窗口与工作区
 
-**选中文件，打开“共享 → 隔空投送”，选择附近的接收设备，让对方确认接收。**
+### 窗口分屏与平铺
+
+**把指针停在窗口左上角的绿色按钮上，选择左右平铺或分屏布局，方便同时查看两个窗口。**
 
 <details>
-<summary>设备发现与接收设置</summary>
+<summary>新版平铺与全屏分屏的区别</summary>
 
-两台设备都需打开 Wi-Fi 与蓝牙，并保持在附近。发送到登录同一 Apple 账户的自有设备时，通常会自动接收。接收方需允许被发现；“仅限联系人”无法识别时，可临时调整接收范围，完成后恢复。
+![Mac 桌面上的四个平铺窗口](./assets/mac-common-operations/window-tiling-official.png)
 
-也可以打开访达边栏的“隔空投送”，将文件拖到目标设备上。没有出现目标设备时，检查设备是否唤醒、接收设置和无线连接。
+<small>图源：<a href="https://support.apple.com/en-cn/guide/mac-help/mchlef287e5d/mac">Apple 窗口平铺使用手册</a>。</small>
 
-参考：[Apple 使用说明](https://support.apple.com/zh-cn/guide/mac-help/mh35868/mac)。
+macOS Sequoia 15 及后续版本支持将窗口拖到屏幕左、右边缘进行平铺；也可通过绿色按钮菜单或“窗口”菜单选择布局。
+
+“分屏浏览”会把两个应用放进一个全屏空间；桌面平铺则仍在当前桌面。不同系统版本、应用支持的选项可能不同。
+
+参考：[Apple 使用说明](https://support.apple.com/en-cn/guide/mac-help/mchlef287e5d/mac)。
 
 </details>
 
-## 用预览 App 合并 PDF
+### 多桌面：按工作场景整理窗口
 
-**在“预览”中打开两份 PDF，显示缩略图，再把需要的页面从一份文稿的边栏拖到另一份的目标位置。**
+**按 <kbd>⌃ Control</kbd> + <kbd>↑</kbd> 打开调度中心，在顶部添加桌面；用 <kbd>⌃ Control</kbd> + <kbd>←</kbd> / <kbd>→</kbd> 切换。**
 
 <details>
-<summary>保留原件、调整顺序与保存</summary>
+<summary>创建桌面、移动窗口与关闭桌面</summary>
 
-![将页面缩略图从一份 PDF 拖到另一份 PDF](./assets/mac-common-operations/pdf-merge-official.png)
+![更多手势中配置调度中心与切换全屏应用](./assets/mac-common-operations/trackpad-more-gestures.png)
 
-<small>图源：<a href="https://support.apple.com/zh-sg/guide/preview/prvw43696/mac">Apple 预览使用手册</a>。</small>
+<small>实拍：本机使用四指手势，其他设备可按设置选择三指或四指。</small>
 
-1. 先在访达中选中目标 PDF，按 <kbd>⌘ Command</kbd> + <kbd>D</kbd> 制作副本，在副本上操作。
-2. 在两个预览窗口中选择 **显示 → 缩略图**。
-3. 选择要加入的页面缩略图，拖到目标 PDF 的缩略图边栏中；确认插入位置后松开。
-4. 拖动缩略图调整页面顺序，检查页数，再按 <kbd>⌘ Command</kbd> + <kbd>S</kbd> 保存。
+将指针移到调度中心顶部的空间栏，点击 **＋** 添加桌面，再把窗口拖到对应桌面。
 
-预览可能自动保存修改，所以需要保留原件时先制作副本。
+将指针停在桌面缩略图上，点击关闭按钮可移除该桌面，其中的普通窗口会移到其他桌面。应用本身不会因此退出。
 
-参考：[Apple 使用说明](https://support.apple.com/zh-sg/guide/preview/prvw43696/mac)。
+参考：[Apple 使用说明](https://support.apple.com/zh-cn/guide/mac-help/mh14112/mac)。
 
 </details>
 
-## 外接显示器：扩展桌面与调整排列
+### 外接显示器：扩展桌面与调整排列
 
 **连接显示器后，打开“系统设置 → 显示器”，选择扩展或镜像，并把屏幕排列调整为实际摆放位置。**
 
@@ -397,7 +333,83 @@ macOS Sequoia 15 及后续版本支持将窗口拖到屏幕左、右边缘进行
 
 </details>
 
-## 应用卡住：强制退出
+## 截屏与文件处理
+
+### 截屏与录屏
+
+**<kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>4</kbd> 框选截屏；<kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>5</kbd> 打开截屏和录屏工具栏。**
+
+<details>
+<summary>全屏、窗口截屏与保存位置</summary>
+
+- 全屏截屏：<kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>3</kbd>。
+- 窗口截屏：先按 <kbd>⇧ Shift</kbd> + <kbd>⌘ Command</kbd> + <kbd>4</kbd>，再按 <kbd>␣ 空格</kbd>，点击目标窗口。
+- 录屏：在工具栏选择录制整个屏幕或选定部分，完成后点击菜单栏的停止按钮。
+- 保存位置、倒计时和录音麦克风：在工具栏的“选项”中设置。
+
+录屏工具栏中的麦克风选项用于收录麦克风声音，不代表能录到系统内播放的声音。
+
+截图默认保存为文件；截屏时额外按住 <kbd>⌃ Control</kbd>，可将截图复制到剪贴板。取消当前截屏选择可按 <kbd>⎋ Esc</kbd>。
+
+参考：[Apple 使用说明](https://support.apple.com/zh-cn/102650)。
+
+</details>
+
+### 用预览 App 合并 PDF
+
+**在“预览”中打开两份 PDF，显示缩略图，再把需要的页面从一份文稿的边栏拖到另一份的目标位置。**
+
+<details>
+<summary>保留原件、调整顺序与保存</summary>
+
+![将页面缩略图从一份 PDF 拖到另一份 PDF](./assets/mac-common-operations/pdf-merge-official.png)
+
+<small>图源：<a href="https://support.apple.com/zh-sg/guide/preview/prvw43696/mac">Apple 预览使用手册</a>。</small>
+
+1. 先在访达中选中目标 PDF，按 <kbd>⌘ Command</kbd> + <kbd>D</kbd> 制作副本，在副本上操作。
+2. 在两个预览窗口中选择 **显示 → 缩略图**。
+3. 选择要加入的页面缩略图，拖到目标 PDF 的缩略图边栏中；确认插入位置后松开。
+4. 拖动缩略图调整页面顺序，检查页数，再按 <kbd>⌘ Command</kbd> + <kbd>S</kbd> 保存。
+
+预览可能自动保存修改，所以需要保留原件时先制作副本。
+
+参考：[Apple 使用说明](https://support.apple.com/zh-sg/guide/preview/prvw43696/mac)。
+
+</details>
+
+### 隔空投送：向附近的 Apple 设备传文件
+
+**选中文件，打开“共享 → 隔空投送”，选择附近的接收设备，让对方确认接收。**
+
+<details>
+<summary>设备发现与接收设置</summary>
+
+两台设备都需打开 Wi-Fi 与蓝牙，并保持在附近。发送到登录同一 Apple 账户的自有设备时，通常会自动接收。接收方需允许被发现；“仅限联系人”无法识别时，可临时调整接收范围，完成后恢复。
+
+也可以打开访达边栏的“隔空投送”，将文件拖到目标设备上。没有出现目标设备时，检查设备是否唤醒、接收设置和无线连接。
+
+参考：[Apple 使用说明](https://support.apple.com/zh-cn/guide/mac-help/mh35868/mac)。
+
+</details>
+
+## 安全与故障处理
+
+### 快速锁屏
+
+**离开电脑前按 <kbd>⌃ Control</kbd> + <kbd>⌘ Command</kbd> + <kbd>Q</kbd>，立即锁定屏幕。**
+
+<details>
+<summary>锁屏与任务运行</summary>
+
+锁屏会锁定当前会话，已打开的应用通常保持运行。解锁后回到原来的工作。
+
+锁屏后电脑仍可能睡眠。下载、构建等长任务是否继续，还取决于电源、睡眠设置和应用本身。
+
+参考：[Apple 使用说明](https://support.apple.com/zh-cn/102650)。
+
+</details>
+
+### 应用卡住：强制退出
 
 **应用无响应时，按 <kbd>⌥ Option</kbd> + <kbd>⌘ Command</kbd> + <kbd>⎋ Esc</kbd>，选中卡住的应用，再点击“强制退出”。**
 

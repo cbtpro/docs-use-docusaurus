@@ -2,6 +2,8 @@
 title: ChatGPT 手册
 authors: [cbtpro]
 slug: chatgpt-handbook
+toc_min_heading_level: 2
+toc_max_heading_level: 3
 description: ChatGPT 和 Codex 怎么选，任务排队、输入框推荐、Computer use 电脑操作、多 Agent、技能和 Figma MCP 的使用方法，以及客户端更新、订阅额度和 API Key 的常用操作。菜单附中英对照。
 tags:
   - ChatGPT
@@ -9,13 +11,15 @@ tags:
   - AI
 ---
 
-日常聊天、处理文件、写代码，先选好工作模式。下面按使用顺序整理 macOS 桌面端的常用操作。
+从模式选择开始，依次介绍对话与任务管理、自动化协作、技能与 MCP、订阅额度和 API 接入。以 macOS 桌面端为例。
 
 <small>更新于 2026-12-07，以 macOS 桌面端为例。</small>
 
 {/* truncate */}
 
-## ChatGPT 和 Codex 怎么选
+## 入门与客户端
+
+### ChatGPT 和 Codex 怎么选
 
 **问问题用 ChatGPT 的 Chat（聊天），处理文件和做报告用 Work（工作）；开发、测试用 Codex。Chat 和 Work 都属于 ChatGPT。**
 
@@ -36,36 +40,7 @@ Work 和 Codex 都能调用工具。实际权限由当前会话的沙箱、审�
 
 </details>
 
-## Codex 怎么无人值守、自动审核和提交
-
-**写清目标、验收标准和提交要求，配置好权限后，Codex 可以连续开发、测试、审查、修复并创建提交。**
-
-<details>
-<summary>可复制的任务示例与执行条件</summary>
-
-在输入框下方的权限菜单选择 **Approve for me（代我审批）**，把动作审批交给审核 Agent。需要自动提交，再加上“检查通过后创建 Git 提交”。
-
-![权限菜单中的 Approve for me（代我审批） 选项](./images/permissions-official.jpg)
-
-<small>图：OpenAI 官方文档中的权限菜单示例。</small>
-
-```text
-完成登录表单校验功能，运行相关测试，并审查本次差异。
-发现问题直接修复，直到相关检查通过。
-完成后在当前功能分支创建 Git 提交，只包含本次任务的改动。
-提交信息使用中文，最后汇报提交哈希和验证结果。
-```
-
-- **自动审批**：审核 Agent 处理需要审批的操作；已有权限的动作直接执行，审核仍可能拒绝请求。Computer use 的应用访问授权提示直接交给用户，不由审核 Agent 代批。
-- **代码审查**：检查实现中的逻辑错误、遗漏和回归，可以交给另一个 Agent。
-- **持续执行条件**：目标明确、权限满足、环境在线、额度充足；登录或验证码仍可能需要人工处理。
-- **提交范围**：本地提交、推送、合并 PR、部署应分别说明。
-
-参考：[Auto-review](https://learn.chatgpt.com/docs/sandboxing/auto-review)。
-
-</details>
-
-## 怎么切换模式
+### 怎么切换模式
 
 **点击左上角的模式名称，在下拉菜单中选择 ChatGPT 或 Codex；进入 ChatGPT 后再选择 Chat（聊天）或 Work（工作）。**
 
@@ -88,7 +63,148 @@ Work 和 Codex 都能调用工具。实际权限由当前会话的沙箱、审�
 
 </details>
 
-## ⌘ Command + ⏎ Enter：把任务加入待办
+### 怎么升级客户端
+
+**可以自动更新、手动检查更新，也可以重新下载官方安装包覆盖安装。**
+
+<details>
+<summary>覆盖安装与组织管理</summary>
+
+| 方式 | 操作 |
+| --- | --- |
+| 自动更新 | 等待客户端更新提示，按提示重启 |
+| 手动更新 | 应用菜单 → **Check for Updates（检查更新）** |
+| 安装包更新 | [官方下载](https://chatgpt.com/download/) → 退出应用 → 安装并重新打开 |
+
+打开 DMG，把应用拖入 Applications（应用程序），遇到同名提示时选择替换，再打开确认版本。普通更新无需先删除个人配置。
+
+组织管理的设备可能由管理员统一更新。这里更新的是软件版本，订阅升级在 Billing（账单） 中办理。
+
+参考：[客户端更新](https://learn.chatgpt.com/docs/enterprise/manage-app-updates)。
+
+</details>
+
+### 地区限制和封号
+
+**从未支持地区访问可能导致账号暂停或封锁；使用美国节点不能保证账号安全。**
+
+<details>
+<summary>支持地区与账号通知</summary>
+
+官方支持列表未列出中国大陆、香港和俄罗斯。最新范围见 [支持国家和地区](https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories)。
+
+官方没有在该文档中公布“出现某地区 IP 就立即封号”的完整规则；代理出口也不能证明满足使用条件。遇到限制时核对实际所在地、支持范围及通知原因，通过官方支持渠道处理。
+
+</details>
+## 对话与任务管理
+
+### 输入框怎么出现推荐操作
+
+**在 Settings（设置） → General（通用） → Composer（消息输入框） 打开 Show predictions（显示预测建议）。AI 回答结束后，输入框可能推荐下一条消息；按 <kbd>⇥ Tab</kbd> 接受，检查或修改后再发送。**
+
+<details>
+<summary>开启位置与使用步骤</summary>
+
+这项功能叫 **Composer predictions（输入框预测）**，根据当前对话建议下一条消息。符合条件的用户默认开启，也可以手动打开：
+
+1. 按 <kbd>⌘ Command</kbd> + <kbd>,</kbd> 打开桌面端设置。
+2. 进入 **General（通用） → Composer（消息输入框）**，打开 **Show predictions（显示预测建议）**。
+3. 回到 Work 或 Codex 的对话，发送消息，等 AI 回答结束。
+4. 等几秒查看输入框中的建议，按 <kbd>⇥ Tab</kbd> 填入草稿，确认内容后再发送。
+
+![General（通用） 设置的 Composer（消息输入框） 区域中，Show predictions（显示预测建议） 已开启](./images/composer-predictions-settings-official.webp)
+
+<small>图：OpenAI 官方设置页截图，Show predictions（显示预测建议） 开关用于显示输入框预测。</small>
+
+![AI 回答后，输入框以浅色文字推荐下一条消息](./images/composer-predictions-overview-official.webp)
+
+<small>图：OpenAI 官方示例，输入框建议添加最高分保存功能并部署。</small>
+
+接受建议只会把文字放进输入框，**不会自动发送或执行**。不想用时，直接输入自己的要求即可。
+
+</details>
+
+<details>
+<summary>没有出现建议时，检查什么</summary>
+
+- **模式**：Work 与符合条件的 Codex 会话支持，网页和桌面端的 Chat 模式暂不支持。
+- **年龄与地区**：面向支持地区中年满 18 岁的用户。
+- **账号与模型**：Codex 桌面端本地、SSH 会话支持符合条件的个人 Pro、自助 Business 和 Enterprise 账号；Work 与 Codex 云端会话正向符合条件的个人 Pro 用户逐步开放。还需选择支持的模型。
+- **设置与版本**：更新客户端，确认当前设备的 Show predictions（显示预测建议） 已开启。
+- **等待时间**：建议不是每轮都会出现，长对话可能需要更久；可以直接继续输入，不必等它。
+
+生成推荐本身不额外收费，也不占用使用额度；发送消息后，仍按正常对话计算用量。
+
+参考：[OpenAI：输入框预测的开启方法、支持模型与适用条件](https://help.openai.com/en/articles/20001601-composer-predictions)。以上条件核对于 2026-12-07。
+
+</details>
+
+### `/` 命令怎么用
+
+**在聊天输入框输入 `/`，从弹出的列表选择命令，按提示执行。继续输入命令名称可以筛选，例如 `/review`。**
+
+<details>
+<summary>全部 28 条命令、使用例子与技能入口</summary>
+
+| 常用命令 | 用途 |
+| --- | --- |
+| `/plan` | 先讨论方案、拆解步骤 |
+| `/goal` | 设定一个持续推进的目标 |
+| `/review` | 审查未提交的代码，或与基准分支比较 |
+| `/status` | 查看当前聊天、上下文用量和限额 |
+| `/usage` | 打开用量与账单设置 |
+| `/model` | 选择当前聊天使用的模型 |
+| `/init` | 为项目生成 `AGENTS.md` 指令文件的初稿 |
+
+开发一个功能时，可以先选 `/plan`，把需求和约束说清楚：
+
+```text
+我要给订单列表增加导出功能，请先阅读项目并制定实现方案。
+说明涉及哪些文件、导出字段和测试方法，暂时不改代码。
+```
+
+方案确定后，选择 `/goal`，写下完成条件：
+
+```text
+按刚才的方案完成订单导出，运行相关测试，修复发现的问题。
+完成后汇总改动、测试结果和仍需处理的事项。
+```
+
+开发完成后，用 `/review` 检查代码；需要查看剩余额度时用 `/usage`。
+
+| 其他命令 | 用途 |
+| --- | --- |
+| `/approve` | 自动审核拒绝操作后，批准重试一次 |
+| `/archive` | 归档当前聊天 |
+| `/chat` | 新建聊天前，选择不关联项目的聊天入口 |
+| `/cloud` | 在云端运行聊天任务，需支持云端执行 |
+| `/cloud-environment` | 选择云端执行环境 |
+| `/compact` | 压缩当前聊天的上下文 |
+| `/fast` | 开启或关闭可用模型的 Fast 速度档位 |
+| `/feedback` | 提交反馈，可选择附带日志 |
+| `/fork` | 将本地聊天复制到新的本地聊天或工作树 |
+| `/ide-context` | 开启或关闭共享 IDE 上下文 |
+| `/local` | 在选定的本地项目中运行聊天任务 |
+| `/mcp` | 查看已连接的 MCP 服务器状态 |
+| `/memories` | 设置聊天能否使用或生成记忆，需支持记忆功能 |
+| `/new` | 在同一本地工作区中新建空白聊天 |
+| `/pet` | 唤醒或收起桌面宠物 |
+| `/pin` | 置顶或取消置顶当前聊天 |
+| `/project` | 为新聊天选择项目 |
+| `/reasoning` | 选择当前聊天的推理强度 |
+| `/rename` | 重命名当前聊天 |
+| `/side` | 开一个临时侧边聊天，讨论细节 |
+| `/worktree` | 在新的 Git 工作树中运行聊天任务 |
+
+以上收录 **2026-12-07 官方桌面端文档列出的全部 28 条内置命令**。实际列表随模式、执行环境和账号权限变化；选中后，有的直接打开面板，有的需要填写任务内容。
+
+**`/` 用来选择命令，`$技能名` 用来指定技能。** 已启用的技能也会出现在 `/` 列表中，自定义提示词以 `/prompts:名称` 出现；这些条目随安装内容变化，不计入上面的 28 条。调用 Anatomy 时，可以直接输入 `$anatomy` 再描述任务。
+
+参考：[桌面端完整列表](https://learn.chatgpt.com/docs/reference/slash-commands)。终端中的 Codex CLI 使用另一套列表，见 [CLI 斜杠命令](https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands)。
+
+</details>
+
+### ⌘ Command + ⏎ Enter：把任务加入待办
 
 **先把 Follow-up behavior（后续消息处理方式） 设为排队，再用 <kbd>⌘ Command</kbd> + <kbd>⏎ Enter</kbd> 发送后续任务。上一轮结束后，队列自动执行下一条。**
 
@@ -139,48 +255,7 @@ Work 和 Codex 都能调用工具。实际权限由当前会话的沙箱、审�
 
 </details>
 
-## 输入框怎么出现推荐操作
-
-**在 Settings（设置） → General（通用） → Composer（消息输入框） 打开 Show predictions（显示预测建议）。AI 回答结束后，输入框可能推荐下一条消息；按 <kbd>⇥ Tab</kbd> 接受，检查或修改后再发送。**
-
-<details>
-<summary>开启位置与使用步骤</summary>
-
-这项功能叫 **Composer predictions（输入框预测）**，根据当前对话建议下一条消息。符合条件的用户默认开启，也可以手动打开：
-
-1. 按 <kbd>⌘ Command</kbd> + <kbd>,</kbd> 打开桌面端设置。
-2. 进入 **General（通用） → Composer（消息输入框）**，打开 **Show predictions（显示预测建议）**。
-3. 回到 Work 或 Codex 的对话，发送消息，等 AI 回答结束。
-4. 等几秒查看输入框中的建议，按 <kbd>⇥ Tab</kbd> 填入草稿，确认内容后再发送。
-
-![General（通用） 设置的 Composer（消息输入框） 区域中，Show predictions（显示预测建议） 已开启](./images/composer-predictions-settings-official.webp)
-
-<small>图：OpenAI 官方设置页截图，Show predictions（显示预测建议） 开关用于显示输入框预测。</small>
-
-![AI 回答后，输入框以浅色文字推荐下一条消息](./images/composer-predictions-overview-official.webp)
-
-<small>图：OpenAI 官方示例，输入框建议添加最高分保存功能并部署。</small>
-
-接受建议只会把文字放进输入框，**不会自动发送或执行**。不想用时，直接输入自己的要求即可。
-
-</details>
-
-<details>
-<summary>没有出现建议时，检查什么</summary>
-
-- **模式**：Work 与符合条件的 Codex 会话支持，网页和桌面端的 Chat 模式暂不支持。
-- **年龄与地区**：面向支持地区中年满 18 岁的用户。
-- **账号与模型**：Codex 桌面端本地、SSH 会话支持符合条件的个人 Pro、自助 Business 和 Enterprise 账号；Work 与 Codex 云端会话正向符合条件的个人 Pro 用户逐步开放。还需选择支持的模型。
-- **设置与版本**：更新客户端，确认当前设备的 Show predictions（显示预测建议） 已开启。
-- **等待时间**：建议不是每轮都会出现，长对话可能需要更久；可以直接继续输入，不必等它。
-
-生成推荐本身不额外收费，也不占用使用额度；发送消息后，仍按正常对话计算用量。
-
-参考：[OpenAI：输入框预测的开启方法、支持模型与适用条件](https://help.openai.com/en/articles/20001601-composer-predictions)。以上条件核对于 2026-12-07。
-
-</details>
-
-## 怎么询问进度和剩余时间
+### 怎么询问进度和剩余时间
 
 **直接问：“现在做到哪一步了？这一轮还剩哪些工作，预计多久结束？”可以先了解进度，再决定继续等待还是暂停任务。**
 
@@ -199,7 +274,7 @@ Work 和 Codex 都能调用工具。实际权限由当前会话的沙箱、审�
 
 </details>
 
-## 关机换地方，怎么接着做
+### 关机换地方，怎么接着做
 
 **无需点击中断按钮，直接在对话中告诉 AI：“暂停当前任务，记录进度，下次继续。”等它保存好进度并确认暂停，再关闭电脑；下次打开原聊天，让它按记录继续。**
 
@@ -229,7 +304,76 @@ Work 和 Codex 都能调用工具。实际权限由当前会话的沙箱、审�
 
 </details>
 
-## Computer use（电脑操作）怎么用
+## 自动化与协作
+
+### Codex 怎么无人值守、自动审核和提交
+
+**写清目标、验收标准和提交要求，配置好权限后，Codex 可以连续开发、测试、审查、修复并创建提交。**
+
+<details>
+<summary>可复制的任务示例与执行条件</summary>
+
+在输入框下方的权限菜单选择 **Approve for me（代我审批）**，把动作审批交给审核 Agent。需要自动提交，再加上“检查通过后创建 Git 提交”。
+
+![权限菜单中的 Approve for me（代我审批） 选项](./images/permissions-official.jpg)
+
+<small>图：OpenAI 官方文档中的权限菜单示例。</small>
+
+```text
+完成登录表单校验功能，运行相关测试，并审查本次差异。
+发现问题直接修复，直到相关检查通过。
+完成后在当前功能分支创建 Git 提交，只包含本次任务的改动。
+提交信息使用中文，最后汇报提交哈希和验证结果。
+```
+
+- **自动审批**：审核 Agent 处理需要审批的操作；已有权限的动作直接执行，审核仍可能拒绝请求。Computer use 的应用访问授权提示直接交给用户，不由审核 Agent 代批。
+- **代码审查**：检查实现中的逻辑错误、遗漏和回归，可以交给另一个 Agent。
+- **持续执行条件**：目标明确、权限满足、环境在线、额度充足；登录或验证码仍可能需要人工处理。
+- **提交范围**：本地提交、推送、合并 PR、部署应分别说明。
+
+参考：[Auto-review](https://learn.chatgpt.com/docs/sandboxing/auto-review)。
+
+</details>
+
+### 怎么添加多个 Agent
+
+**直接说：“使用多个 Agent 并行处理独立工作，最后由主 Agent 汇总。”数据处理和开发流程都可以这样分工。**
+
+<details>
+<summary>可复制的多 Agent 提示词与协作规则</summary>
+
+| 工作流 | 分工示例 |
+| --- | --- |
+| 数据处理 | 生成数据 → 清洗 → 校验测试 → 汇总报告 |
+| 软件开发 | 设计 → 方案审核 → 开发 → 代码审核 → 修复 bug → 回归测试 |
+
+**数据工作流：**
+
+```text
+请使用多个 Agent 完成数据工作流，由主 Agent 协调：
+A 生成模拟订单，B 设计并执行清洗，C 独立设计并执行校验。
+规则设计并行，数据处理按生成、清洗、校验的依赖顺序执行。
+各自使用独立输出文件，保留原始数据。
+主 Agent 汇总数量变化、异常记录和测试结果，生成报告。
+```
+
+**开发工作流：**
+
+```text
+请使用多个 Agent 实现订单导出功能：
+设计 Agent 提出方案，方案审核 Agent 审核后，再由开发 Agent 实现。
+代码审核 Agent 独立检查，修复 Agent 处理已确认的 bug，
+测试 Agent 执行测试和回归验证，由主 Agent 协调修复并汇总结果。
+独立模块并行开发，同一文件的修改按顺序进行。
+```
+
+Work 和 Codex 都支持子 Agent 工作流，具体可用性取决于账号和环境。独立工作适合并行，有前后依赖的步骤仍需等待；多个 Agent 通常消耗更多额度，简单任务无需拆成完整流水线。
+
+参考：[Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)。
+
+</details>
+
+### Computer use（电脑操作）怎么用
 
 **在 Work（工作）或 Codex 中启用 Computer use（电脑操作），用 `@Computer` 指定桌面任务、`@Chrome` 指定浏览器任务，再说明目标应用和完成标准。AI 会查看界面，点击、输入并检查结果。**
 
@@ -314,110 +458,9 @@ Work 和 Codex 都能调用工具。实际权限由当前会话的沙箱、审�
 
 </details>
 
-## 怎么添加多个 Agent
+## 技能与 MCP
 
-**直接说：“使用多个 Agent 并行处理独立工作，最后由主 Agent 汇总。”数据处理和开发流程都可以这样分工。**
-
-<details>
-<summary>可复制的多 Agent 提示词与协作规则</summary>
-
-| 工作流 | 分工示例 |
-| --- | --- |
-| 数据处理 | 生成数据 → 清洗 → 校验测试 → 汇总报告 |
-| 软件开发 | 设计 → 方案审核 → 开发 → 代码审核 → 修复 bug → 回归测试 |
-
-**数据工作流：**
-
-```text
-请使用多个 Agent 完成数据工作流，由主 Agent 协调：
-A 生成模拟订单，B 设计并执行清洗，C 独立设计并执行校验。
-规则设计并行，数据处理按生成、清洗、校验的依赖顺序执行。
-各自使用独立输出文件，保留原始数据。
-主 Agent 汇总数量变化、异常记录和测试结果，生成报告。
-```
-
-**开发工作流：**
-
-```text
-请使用多个 Agent 实现订单导出功能：
-设计 Agent 提出方案，方案审核 Agent 审核后，再由开发 Agent 实现。
-代码审核 Agent 独立检查，修复 Agent 处理已确认的 bug，
-测试 Agent 执行测试和回归验证，由主 Agent 协调修复并汇总结果。
-独立模块并行开发，同一文件的修改按顺序进行。
-```
-
-Work 和 Codex 都支持子 Agent 工作流，具体可用性取决于账号和环境。独立工作适合并行，有前后依赖的步骤仍需等待；多个 Agent 通常消耗更多额度，简单任务无需拆成完整流水线。
-
-参考：[Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)。
-
-</details>
-
-## `/` 命令怎么用
-
-**在聊天输入框输入 `/`，从弹出的列表选择命令，按提示执行。继续输入命令名称可以筛选，例如 `/review`。**
-
-<details>
-<summary>全部 28 条命令、使用例子与技能入口</summary>
-
-| 常用命令 | 用途 |
-| --- | --- |
-| `/plan` | 先讨论方案、拆解步骤 |
-| `/goal` | 设定一个持续推进的目标 |
-| `/review` | 审查未提交的代码，或与基准分支比较 |
-| `/status` | 查看当前聊天、上下文用量和限额 |
-| `/usage` | 打开用量与账单设置 |
-| `/model` | 选择当前聊天使用的模型 |
-| `/init` | 为项目生成 `AGENTS.md` 指令文件的初稿 |
-
-开发一个功能时，可以先选 `/plan`，把需求和约束说清楚：
-
-```text
-我要给订单列表增加导出功能，请先阅读项目并制定实现方案。
-说明涉及哪些文件、导出字段和测试方法，暂时不改代码。
-```
-
-方案确定后，选择 `/goal`，写下完成条件：
-
-```text
-按刚才的方案完成订单导出，运行相关测试，修复发现的问题。
-完成后汇总改动、测试结果和仍需处理的事项。
-```
-
-开发完成后，用 `/review` 检查代码；需要查看剩余额度时用 `/usage`。
-
-| 其他命令 | 用途 |
-| --- | --- |
-| `/approve` | 自动审核拒绝操作后，批准重试一次 |
-| `/archive` | 归档当前聊天 |
-| `/chat` | 新建聊天前，选择不关联项目的聊天入口 |
-| `/cloud` | 在云端运行聊天任务，需支持云端执行 |
-| `/cloud-environment` | 选择云端执行环境 |
-| `/compact` | 压缩当前聊天的上下文 |
-| `/fast` | 开启或关闭可用模型的 Fast 速度档位 |
-| `/feedback` | 提交反馈，可选择附带日志 |
-| `/fork` | 将本地聊天复制到新的本地聊天或工作树 |
-| `/ide-context` | 开启或关闭共享 IDE 上下文 |
-| `/local` | 在选定的本地项目中运行聊天任务 |
-| `/mcp` | 查看已连接的 MCP 服务器状态 |
-| `/memories` | 设置聊天能否使用或生成记忆，需支持记忆功能 |
-| `/new` | 在同一本地工作区中新建空白聊天 |
-| `/pet` | 唤醒或收起桌面宠物 |
-| `/pin` | 置顶或取消置顶当前聊天 |
-| `/project` | 为新聊天选择项目 |
-| `/reasoning` | 选择当前聊天的推理强度 |
-| `/rename` | 重命名当前聊天 |
-| `/side` | 开一个临时侧边聊天，讨论细节 |
-| `/worktree` | 在新的 Git 工作树中运行聊天任务 |
-
-以上收录 **2026-12-07 官方桌面端文档列出的全部 28 条内置命令**。实际列表随模式、执行环境和账号权限变化；选中后，有的直接打开面板，有的需要填写任务内容。
-
-**`/` 用来选择命令，`$技能名` 用来指定技能。** 已启用的技能也会出现在 `/` 列表中，自定义提示词以 `/prompts:名称` 出现；这些条目随安装内容变化，不计入上面的 28 条。调用 Anatomy 时，可以直接输入 `$anatomy` 再描述任务。
-
-参考：[桌面端完整列表](https://learn.chatgpt.com/docs/reference/slash-commands)。终端中的 Codex CLI 使用另一套列表，见 [CLI 斜杠命令](https://learn.chatgpt.com/docs/developer-commands?surface=cli#built-in-slash-commands)。
-
-</details>
-
-## 怎么安装技能：以 Anatomy 为例
+### 怎么安装技能：以 Anatomy 为例
 
 **把技能仓库链接发给 Codex，让它安装即可。Anatomy 用来制作有立体感的交互式 SVG 插图，适合讲解技术原理。**
 
@@ -456,7 +499,7 @@ Anatomy 构建需要 Node.js 20.10 或以上版本，浏览器检查需要 Chrom
 
 </details>
 
-## 怎么使用技能：以 Anatomy 为例
+### 怎么使用技能：以 Anatomy 为例
 
 **在 Codex 输入 `$anatomy`，接着说明要讲解什么、怎样交互，以及最后要什么文件。**
 
@@ -494,7 +537,7 @@ Anatomy 会把原理转成一件能运转的物体，用零件、运动和读数
 
 </details>
 
-## MCP 是什么，和技能有什么区别
+### MCP 是什么，和技能有什么区别
 
 **MCP 让 AI 连接外部工具和数据。比如接入 Figma 后，Codex 能读取设计稿的组件、变量和布局；支持写入的工具还能在授权范围内修改设计。**
 
@@ -517,7 +560,7 @@ MCP 的权限来自所连接的服务和账号。接入 Figma 不会让 Codex �
 
 </details>
 
-## 怎么安装 Figma MCP
+### 怎么安装 Figma MCP
 
 **桌面端优先安装官方 Figma 插件：打开 Plugins（插件），找到 Figma，点击添加并完成 Figma 登录授权。插件会一起配置 MCP 和配套技能。**
 
@@ -557,7 +600,7 @@ url = "https://mcp.figma.com/mcp"
 
 </details>
 
-## 怎么用 Figma MCP 设计和实现 UI
+### 怎么用 Figma MCP 设计和实现 UI
 
 **给出 Figma 文件或具体 Frame 的链接，再说明要设计什么、复用哪些组件，以及交付到 Figma 还是代码项目。账号权限满足时，官方远程 MCP 支持读取设计和写入可编辑画布。**
 
@@ -598,28 +641,9 @@ url = "https://mcp.figma.com/mcp"
 
 </details>
 
-## 怎么升级客户端
+## 订阅与额度
 
-**可以自动更新、手动检查更新，也可以重新下载官方安装包覆盖安装。**
-
-<details>
-<summary>覆盖安装与组织管理</summary>
-
-| 方式 | 操作 |
-| --- | --- |
-| 自动更新 | 等待客户端更新提示，按提示重启 |
-| 手动更新 | 应用菜单 → **Check for Updates（检查更新）** |
-| 安装包更新 | [官方下载](https://chatgpt.com/download/) → 退出应用 → 安装并重新打开 |
-
-打开 DMG，把应用拖入 Applications（应用程序），遇到同名提示时选择替换，再打开确认版本。普通更新无需先删除个人配置。
-
-组织管理的设备可能由管理员统一更新。这里更新的是软件版本，订阅升级在 Billing（账单） 中办理。
-
-参考：[客户端更新](https://learn.chatgpt.com/docs/enterprise/manage-app-updates)。
-
-</details>
-
-## 在哪里查看订阅和额度
+### 在哪里查看订阅和额度
 
 **订阅看 Settings（设置） → Billing（账单）；Work / Codex 额度看 Usage（用量） 或 Usage & billing（用量与账单）；API 余额去 API Platform 查看。**
 
@@ -642,7 +666,7 @@ Work 和 Codex 共享用量机制；Chat 中的部分模型或功能另有限额
 
 </details>
 
-## 怎么重置额度
+### 怎么重置额度
 
 **免费重置是官方活动福利，不是未用完额度的返还。使用后，覆盖额度恢复到 100%，剩余量不叠加，计划上限不变；购买即时重置则收费。**
 
@@ -695,7 +719,7 @@ Work 和 Codex 共享用量机制；Chat 中的部分模型或功能另有限额
 
 </details>
 
-## 哪些订阅赠送 API 额度
+### 哪些订阅赠送 API 额度
 
 **符合条件的 Pro 100、200、500 美元档位可领取等额 API 额度，需在 Billing（账单） 中主动关联 API 组织。**
 
@@ -724,7 +748,9 @@ Work 和 Codex 共享用量机制；Chat 中的部分模型或功能另有限额
 
 </details>
 
-## 怎么创建 API Key
+## API 接入
+
+### 怎么创建 API Key
 
 **在 API Platform 选择组织和项目，创建 Key 并设置权限与有效期。不同工具可以分别创建 Key，便于管理。**
 
@@ -747,7 +773,7 @@ Work 和 Codex 共享用量机制；Chat 中的部分模型或功能另有限额
 
 </details>
 
-## API Key 怎么用于第三方工具
+### API Key 怎么用于第三方工具
 
 **在 OpenCode、Next AI Draw、OpenClaw 等工具的模型设置里选择 OpenAI，填入 Key、API 地址和模型名称。**
 
@@ -772,18 +798,5 @@ Work 和 Codex 共享用量机制；Chat 中的部分模型或功能另有限额
 先运行一个小任务，再到 API Platform 的 Usage（用量） 确认消费项目。失败时检查 Key、有效期、模型权限、余额、限流和接口类型。工具中的 **Sign in with ChatGPT（使用 ChatGPT 登录）** 属于另一种授权方式，按其说明使用。
 
 参考：[账号与 API 凭证安全](https://help.openai.com/en/articles/8304786-keeping-your-openai-account-secure)。
-
-</details>
-
-## 地区限制和封号
-
-**从未支持地区访问可能导致账号暂停或封锁；使用美国节点不能保证账号安全。**
-
-<details>
-<summary>支持地区与账号通知</summary>
-
-官方支持列表未列出中国大陆、香港和俄罗斯。最新范围见 [支持国家和地区](https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories)。
-
-官方没有在该文档中公布“出现某地区 IP 就立即封号”的完整规则；代理出口也不能证明满足使用条件。遇到限制时核对实际所在地、支持范围及通知原因，通过官方支持渠道处理。
 
 </details>

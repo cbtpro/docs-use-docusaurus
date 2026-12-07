@@ -12,6 +12,7 @@ export default function ArticleReading({children, outline}: Props) {
 }
 
 function ReadingContent({children, outline}: Props) {
+  const {hash} = useLocation();
   const root = useRef<HTMLDivElement>(null);
   const [article, setArticle] = useState<HTMLElement | null>(null);
   const [status, setStatus] = useState('');
@@ -25,7 +26,7 @@ function ReadingContent({children, outline}: Props) {
       window.removeEventListener('hashchange', sync);
       window.removeEventListener('popstate', sync);
     };
-  }, []);
+  }, [hash]);
   const share = async () => {
     try {await navigator.clipboard.writeText(window.location.href); setStatus('阅读位置链接已复制');}
     catch {setStatus('请从地址栏复制当前链接');}

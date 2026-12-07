@@ -29,7 +29,6 @@
 <script setup>
 import { ref } from 'vue';
 import { Button, Space, Alert } from 'ant-design-vue';
-import 'ant-design-vue/dist/reset.css';
 
 // 自定义指令 v-click-out
 // 在 <script setup> 里以 v 开头的驼峰命名变量会被识别为自定义指令

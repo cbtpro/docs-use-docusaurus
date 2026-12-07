@@ -13,7 +13,6 @@
 <script setup>
 import { ref } from 'vue';
 import { Button, Space, Alert } from 'ant-design-vue';
-import 'ant-design-vue/dist/reset.css';
 
 const count = ref(0);
 const onClick = () => {
