@@ -1,0 +1,27 @@
+{
+  "name": "micro-frontends-first-look",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "dev": "node tools/dev.cjs",
+    "dev:mf": "node tools/dev.cjs mf",
+    "dev:qiankun": "node tools/dev.cjs qiankun",
+    "build": "webpack --config webpack.config.cjs --mode production",
+    "build:remote": "webpack --config webpack.config.cjs --mode production --env target=mf-remote",
+    "preview": "node tools/serve.cjs"
+  },
+  "dependencies": {
+    "qiankun": "3.0.0"
+  },
+  "devDependencies": {
+    "@qiankunjs/bundler-plugin": "1.0.0",
+    "webpack": "5.113.0",
+    "webpack-cli": "7.3.1",
+    "webpack-dev-server": "6.2.0",
+    "html-webpack-plugin": "5.6.8",
+    "@module-federation/enhanced": "2.9.7"
+  }
+}
