@@ -114,6 +114,7 @@ export default function ImageLoadingDemo() {
   const loadingRef = useRef(false);
   const pendingIndex = useRef<number | null>(null);
   const previousTop = useRef(0);
+  const preloadedImages = useRef(new Set<string>());
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const swipeStart = useRef<{x: number; y: number} | null>(null);
@@ -124,6 +125,7 @@ export default function ImageLoadingDemo() {
 
   useEffect(() => {
     imageBatches[0].forEach(src => {
+      preloadedImages.current.add(src);
       const image = new window.Image();
       image.src = src;
     });
@@ -140,8 +142,12 @@ export default function ImageLoadingDemo() {
     [-2, -1, 1, 2].forEach(offset => {
       const index = active + offset;
       if (index < 0 || index >= count) return;
+      const src = images[index];
+      if (preloadedImages.current.has(src)) return;
+      preloadedImages.current.add(src);
       const image = new window.Image();
-      image.src = images[index];
+      image.fetchPriority = 'high';
+      image.src = src;
     });
   }, [active, count, images]);
 
@@ -149,15 +155,16 @@ export default function ImageLoadingDemo() {
     if (loadingRef.current || count >= imageCount) return;
     loadingRef.current = true;
     setLoading(true);
+    const nextBatchIndex = count / pageSize;
+    imageBatches[nextBatchIndex]?.forEach(src => {
+      if (preloadedImages.current.has(src)) return;
+      preloadedImages.current.add(src);
+      const image = new window.Image();
+      image.fetchPriority = 'high';
+      image.src = src;
+    });
     timer.current = window.setTimeout(() => {
       const nextCount = Math.min(count + pageSize, imageCount);
-      const nextBatchIndex = count / pageSize;
-      if (imageBatches[nextBatchIndex]) {
-        imageBatches[nextBatchIndex].forEach(src => {
-          const image = new window.Image();
-          image.src = src;
-        });
-      }
       setCount(nextCount);
       if (pendingIndex.current !== null && pendingIndex.current < nextCount) {
         setActive(pendingIndex.current);
@@ -168,6 +175,12 @@ export default function ImageLoadingDemo() {
       timer.current = null;
     }, 800);
   }
+
+  useEffect(() => {
+    if (active !== null && active >= count - 3 && count < imageCount) {
+      loadMore();
+    }
+  }, [active, count, loading]);
 
   useEffect(() => {
     const root = document.scrollingElement;
