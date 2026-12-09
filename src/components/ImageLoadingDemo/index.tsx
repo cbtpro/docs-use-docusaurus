@@ -33,7 +33,7 @@ function WaitingImage({src, index, eager = false}: {src: string; index: number; 
 }
 
 export default function ImageLoadingDemo() {
-  const imageUrl = useBaseUrl('/img/image-loading-demo/space-interlaced.png');
+  const imageUrl = useBaseUrl('/img/image-loading-demo/space-progressive.jpg');
   const images = useMemo(() => Array.from({length: imageCount}, (_, index) =>
     `${imageUrl}?image=${String(index + 1).padStart(3, '0')}`,
   ), [imageUrl]);
@@ -115,7 +115,7 @@ export default function ImageLoadingDemo() {
     <section className={styles.demo} aria-label="100 张大图加载与相册交互演示">
       <div className={styles.heading}>
         <strong>100 张大图 · 触底加载与立体相册</strong>
-        <span>本地 Adam7 隔行 PNG · 每页 12 张</span>
+        <span>本地渐进式 JPEG · 每页 12 张</span>
       </div>
       <div className={styles.grid}>
         {images.slice(0, count).map((src, index) => (
