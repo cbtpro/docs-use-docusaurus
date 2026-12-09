@@ -5,6 +5,21 @@ import styles from './styles.module.css';
 const imageCount = 100;
 const pageSize = 10;
 
+type GalleryBatch = {
+  page: number;
+  images: string[];
+};
+
+function isGalleryBatch(value: unknown): value is GalleryBatch {
+  return value !== null
+    && typeof value === 'object'
+    && 'page' in value
+    && typeof value.page === 'number'
+    && 'images' in value
+    && Array.isArray(value.images)
+    && value.images.every(image => typeof image === 'string');
+}
+
 function WaitingImage({src, index, eager = false}: {src: string; index: number; eager?: boolean}) {
   const [ready, setReady] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -32,85 +47,22 @@ function WaitingImage({src, index, eager = false}: {src: string; index: number; 
   );
 }
 
-export default function ImageLoadingDemo() {
-  const imageRoot = useBaseUrl('/img/image-loading-demo');
-  const imageBatches = useMemo(() => [
-    [
-      `${imageRoot}/image-001.jpg`, `${imageRoot}/image-002.jpg`,
-      `${imageRoot}/image-003.jpg`, `${imageRoot}/image-004.jpg`,
-      `${imageRoot}/image-005.jpg`, `${imageRoot}/image-006.jpg`,
-      `${imageRoot}/image-007.jpg`, `${imageRoot}/image-008.jpg`,
-      `${imageRoot}/image-009.jpg`, `${imageRoot}/image-010.jpg`,
-    ],
-    [
-      `${imageRoot}/image-011.jpg`, `${imageRoot}/image-012.jpg`,
-      `${imageRoot}/image-013.jpg`, `${imageRoot}/image-014.jpg`,
-      `${imageRoot}/image-015.jpg`, `${imageRoot}/image-016.jpg`,
-      `${imageRoot}/image-017.jpg`, `${imageRoot}/image-018.jpg`,
-      `${imageRoot}/image-019.jpg`, `${imageRoot}/image-020.jpg`,
-    ],
-    [
-      `${imageRoot}/image-021.jpg`, `${imageRoot}/image-022.jpg`,
-      `${imageRoot}/image-023.jpg`, `${imageRoot}/image-024.jpg`,
-      `${imageRoot}/image-025.jpg`, `${imageRoot}/image-026.jpg`,
-      `${imageRoot}/image-027.jpg`, `${imageRoot}/image-028.jpg`,
-      `${imageRoot}/image-029.jpg`, `${imageRoot}/image-030.jpg`,
-    ],
-    [
-      `${imageRoot}/image-031.jpg`, `${imageRoot}/image-032.jpg`,
-      `${imageRoot}/image-033.jpg`, `${imageRoot}/image-034.jpg`,
-      `${imageRoot}/image-035.jpg`, `${imageRoot}/image-036.jpg`,
-      `${imageRoot}/image-037.jpg`, `${imageRoot}/image-038.jpg`,
-      `${imageRoot}/image-039.jpg`, `${imageRoot}/image-040.jpg`,
-    ],
-    [
-      `${imageRoot}/image-041.jpg`, `${imageRoot}/image-042.jpg`,
-      `${imageRoot}/image-043.jpg`, `${imageRoot}/image-044.jpg`,
-      `${imageRoot}/image-045.jpg`, `${imageRoot}/image-046.jpg`,
-      `${imageRoot}/image-047.jpg`, `${imageRoot}/image-048.jpg`,
-      `${imageRoot}/image-049.jpg`, `${imageRoot}/image-050.jpg`,
-    ],
-    [
-      `${imageRoot}/image-051.jpg`, `${imageRoot}/image-052.jpg`,
-      `${imageRoot}/image-053.jpg`, `${imageRoot}/image-054.jpg`,
-      `${imageRoot}/image-055.jpg`, `${imageRoot}/image-056.jpg`,
-      `${imageRoot}/image-057.jpg`, `${imageRoot}/image-058.jpg`,
-      `${imageRoot}/image-059.jpg`, `${imageRoot}/image-060.jpg`,
-    ],
-    [
-      `${imageRoot}/image-061.jpg`, `${imageRoot}/image-062.jpg`,
-      `${imageRoot}/image-063.jpg`, `${imageRoot}/image-064.jpg`,
-      `${imageRoot}/image-065.jpg`, `${imageRoot}/image-066.jpg`,
-      `${imageRoot}/image-067.jpg`, `${imageRoot}/image-068.jpg`,
-      `${imageRoot}/image-069.jpg`, `${imageRoot}/image-070.jpg`,
-    ],
-    [
-      `${imageRoot}/image-071.jpg`, `${imageRoot}/image-072.jpg`,
-      `${imageRoot}/image-073.jpg`, `${imageRoot}/image-074.jpg`,
-      `${imageRoot}/image-075.jpg`, `${imageRoot}/image-076.jpg`,
-      `${imageRoot}/image-077.jpg`, `${imageRoot}/image-078.jpg`,
-      `${imageRoot}/image-079.jpg`, `${imageRoot}/image-080.jpg`,
-    ],
-    [
-      `${imageRoot}/image-081.jpg`, `${imageRoot}/image-082.jpg`,
-      `${imageRoot}/image-083.jpg`, `${imageRoot}/image-084.jpg`,
-      `${imageRoot}/image-085.jpg`, `${imageRoot}/image-086.jpg`,
-      `${imageRoot}/image-087.jpg`, `${imageRoot}/image-088.jpg`,
-      `${imageRoot}/image-089.jpg`, `${imageRoot}/image-090.jpg`,
-    ],
-    [
-      `${imageRoot}/image-091.jpg`, `${imageRoot}/image-092.jpg`,
-      `${imageRoot}/image-093.jpg`, `${imageRoot}/image-094.jpg`,
-      `${imageRoot}/image-095.jpg`, `${imageRoot}/image-096.jpg`,
-      `${imageRoot}/image-097.jpg`, `${imageRoot}/image-098.jpg`,
-      `${imageRoot}/image-099.jpg`, `${imageRoot}/image-100.jpg`,
-    ],
-  ], [imageRoot]);
-  const images = useMemo(() => imageBatches.flat(), [imageBatches]);
-  const [count, setCount] = useState(pageSize);
+type ImageLoadingDemoProps = {
+  preloadCount?: number;
+};
+
+export default function ImageLoadingDemo({preloadCount: requestedPreloadCount = 3}: ImageLoadingDemoProps) {
+  const preloadCount = Number.isFinite(requestedPreloadCount)
+    ? Math.min(pageSize, Math.max(0, Math.floor(requestedPreloadCount)))
+    : 3;
+  const serviceWorkerUrl = useBaseUrl('/image-gallery-sw.js');
+  const apiUrl = useBaseUrl('/mock-api/image-gallery');
+  const images = useRef<string[]>([]);
+  const [loadedImages, setLoadedImages] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [active, setActive] = useState<number | null>(null);
-  const timer = useRef<number | null>(null);
+  const loadedPage = useRef(0);
   const loadingRef = useRef(false);
   const pendingIndex = useRef<number | null>(null);
   const previousTop = useRef(0);
@@ -119,17 +71,70 @@ export default function ImageLoadingDemo() {
   const opener = useRef<HTMLButtonElement | null>(null);
   const swipeStart = useRef<{x: number; y: number} | null>(null);
 
-  useEffect(() => () => {
-    if (timer.current !== null) window.clearTimeout(timer.current);
-  }, []);
+  images.current = loadedImages;
+
+  async function loadMore() {
+    if (loadingRef.current || loadedPage.current * pageSize >= imageCount) return;
+    loadingRef.current = true;
+    setLoading(true);
+    setLoadError(null);
+
+    try {
+      if (!('serviceWorker' in navigator)) {
+        throw new Error('当前浏览器不支持 Service Worker，无法加载演示图片列表。');
+      }
+
+      await navigator.serviceWorker.register(serviceWorkerUrl);
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) {
+        await new Promise<void>((resolve, reject) => {
+          const timeout = window.setTimeout(() => {
+            navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+            reject(new Error('等待图片列表模拟服务就绪超时，请重试。'));
+          }, 5000);
+          const onControllerChange = () => {
+            if (!navigator.serviceWorker.controller) return;
+            window.clearTimeout(timeout);
+            navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+            resolve();
+          };
+          navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+          onControllerChange();
+        });
+      }
+
+      const requestedPage = loadedPage.current + 1;
+      const response = await fetch(`${apiUrl}?page=${requestedPage}`, {cache: 'no-store'});
+      if (!response.ok) {
+        throw new Error(`图片列表请求失败：HTTP ${response.status}`);
+      }
+
+      const payload: unknown = await response.json();
+      const expectedLength = Math.min(pageSize, imageCount - images.current.length);
+      if (!isGalleryBatch(payload) || payload.page !== requestedPage || payload.images.length !== expectedLength) {
+        throw new Error(`第 ${requestedPage} 页图片列表响应格式不正确。`);
+      }
+
+      payload.images.forEach(src => preloadedImages.current.add(src));
+      const nextImages = [...images.current, ...payload.images];
+      images.current = nextImages;
+      loadedPage.current = requestedPage;
+      setLoadedImages(nextImages);
+      if (pendingIndex.current !== null && pendingIndex.current < nextImages.length) {
+        setActive(pendingIndex.current);
+        pendingIndex.current = null;
+      }
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : String(error));
+    } finally {
+      loadingRef.current = false;
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    imageBatches[0].forEach(src => {
-      preloadedImages.current.add(src);
-      const image = new window.Image();
-      image.src = src;
-    });
-  }, [imageBatches]);
+    void loadMore();
+  }, []);
 
   useEffect(() => {
     if (active !== null && dialog.current && !dialog.current.open) {
@@ -139,48 +144,25 @@ export default function ImageLoadingDemo() {
 
   useEffect(() => {
     if (active === null) return;
-    [-2, -1, 1, 2].forEach(offset => {
+    for (let offset = -preloadCount; offset <= preloadCount; offset++) {
+      if (offset === 0) continue;
       const index = active + offset;
-      if (index < 0 || index >= count) return;
-      const src = images[index];
-      if (preloadedImages.current.has(src)) return;
+      if (index < 0 || index >= loadedImages.length) continue;
+      const src = loadedImages[index];
+      if (preloadedImages.current.has(src)) continue;
       preloadedImages.current.add(src);
       const image = new window.Image();
       image.fetchPriority = 'high';
       image.src = src;
-    });
-  }, [active, count, images]);
-
-  function loadMore() {
-    if (loadingRef.current || count >= imageCount) return;
-    loadingRef.current = true;
-    setLoading(true);
-    const nextBatchIndex = count / pageSize;
-    imageBatches[nextBatchIndex]?.forEach(src => {
-      if (preloadedImages.current.has(src)) return;
-      preloadedImages.current.add(src);
-      const image = new window.Image();
-      image.fetchPriority = 'high';
-      image.src = src;
-    });
-    timer.current = window.setTimeout(() => {
-      const nextCount = Math.min(count + pageSize, imageCount);
-      setCount(nextCount);
-      if (pendingIndex.current !== null && pendingIndex.current < nextCount) {
-        setActive(pendingIndex.current);
-        pendingIndex.current = null;
-      }
-      setLoading(false);
-      loadingRef.current = false;
-      timer.current = null;
-    }, 800);
-  }
+    }
+  }, [active, loadedImages, preloadCount]);
 
   useEffect(() => {
-    if (active !== null && active >= count - 3 && count < imageCount) {
-      loadMore();
+    if (preloadCount > 0 && active !== null && active >= loadedImages.length - preloadCount
+      && loadedImages.length < imageCount && !loading && !loadError) {
+      void loadMore();
     }
-  }, [active, count, loading]);
+  }, [active, loadedImages.length, loading, loadError, preloadCount]);
 
   useEffect(() => {
     const root = document.scrollingElement;
@@ -190,14 +172,14 @@ export default function ImageLoadingDemo() {
     const onScroll = () => {
       const bottom = root.scrollHeight - root.clientHeight;
       if (root.scrollTop > previousTop.current && Math.ceil(previousTop.current) < bottom && Math.ceil(root.scrollTop) >= bottom) {
-        loadMore();
+        void loadMore();
       }
       previousTop.current = root.scrollTop;
     };
 
     window.addEventListener('scroll', onScroll, {passive: true});
     return () => window.removeEventListener('scroll', onScroll);
-  }, [count, loading]);
+  }, [loadedImages.length, loading]);
 
   function open(index: number, button: HTMLButtonElement) {
     opener.current = button;
@@ -205,14 +187,15 @@ export default function ImageLoadingDemo() {
   }
 
   function close() {
+    pendingIndex.current = null;
     dialog.current?.close();
   }
 
   function select(index: number) {
     const nextIndex = Math.max(0, Math.min(imageCount - 1, index));
-    if (nextIndex >= count) {
+    if (nextIndex >= loadedImages.length) {
       pendingIndex.current = nextIndex;
-      loadMore();
+      void loadMore();
       return;
     }
     setActive(nextIndex);
@@ -221,21 +204,24 @@ export default function ImageLoadingDemo() {
   return (
     <section className={styles.demo} aria-label="100 张大图加载与相册交互演示">
       <div className={styles.grid}>
-        {images.slice(0, count).map((src, index) => (
+        {loadedImages.map((src, index) => (
           <button key={src} type="button" className={styles.card} onClick={event => open(index, event.currentTarget)}>
-            <WaitingImage src={src} index={index} eager={index >= count - pageSize} />
+            <WaitingImage src={src} index={index} eager={index >= loadedImages.length - pageSize} />
             <span>示例图片 {String(index + 1).padStart(3, '0')} · 点击预览</span>
           </button>
         ))}
         {loading && <div className={styles.pending}><span aria-hidden="true">♥</span> 正在加载下一页</div>}
       </div>
       <div className={styles.footer}>
-        <button type="button" onClick={loadMore} disabled={loading || count === imageCount}>加载更多</button>
+        {loadError && <span className={styles.errorMessage} role="alert">{loadError}</span>}
+        <button type="button" onClick={() => void loadMore()} disabled={loading || loadedImages.length === imageCount}>
+          {loadError ? '重试' : '加载更多'}
+        </button>
       </div>
       <dialog
         ref={dialog}
         className={styles.dialog}
-        aria-labelledby="image-demo-title"
+        aria-label="图片预览"
         onClose={() => {
           setActive(null);
           opener.current?.focus();
@@ -265,10 +251,10 @@ export default function ImageLoadingDemo() {
             <div className={styles.stage} role="group" aria-label="前后图片错位叠加预览">
               {[-2, -1, 0, 1, 2].map(offset => {
                 const index = active + offset;
-                if (index < 0 || index >= count) return null;
+                if (index < 0 || index >= loadedImages.length) return null;
                 return (
                   <button
-                    key={index}
+                    key={loadedImages[index]}
                     type="button"
                     className={styles.frame}
                     data-offset={offset}
@@ -277,15 +263,15 @@ export default function ImageLoadingDemo() {
                     aria-current={offset === 0 ? 'true' : undefined}
                     tabIndex={offset === 0 ? 0 : -1}
                   >
-                    <WaitingImage src={images[index]} index={index} eager={Math.abs(offset) <= 2} />
+                    <WaitingImage src={loadedImages[index]} index={index} eager />
                   </button>
                 );
               })}
             </div>
             <div className={styles.navigation}>
-              <button type="button" onClick={() => select(active - 1)} disabled={active === 0} aria-label="上一张">&lt;</button>
+              <button type="button" onClick={() => select((active ?? 0) - 1)} disabled={active === 0} aria-label="上一张">&lt;</button>
               <button type="button" onClick={close} aria-label="关闭">×</button>
-              <button type="button" onClick={() => select(active + 1)} disabled={active === imageCount - 1} aria-label="下一张">&gt;</button>
+              <button type="button" onClick={() => select((active ?? 0) + 1)} disabled={active === imageCount - 1} aria-label="下一张">&gt;</button>
             </div>
           </>
         )}

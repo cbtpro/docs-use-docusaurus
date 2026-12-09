@@ -46,6 +46,7 @@
 .error { position: absolute; inset: auto 0 0; text-align: center; background: var(--ifm-background-color); }
 .pending { display: grid; place-items: center; min-height: 100px; color: var(--ifm-color-emphasis-700); }
 .pending span { color: #e85d89; font-size: 2rem; }
+.errorMessage { color: var(--ifm-color-danger); }
 .demo button:not(.card) { cursor: pointer; padding: .4rem .7rem; }
 .demo button:disabled { cursor: not-allowed; }
 .dialog {
