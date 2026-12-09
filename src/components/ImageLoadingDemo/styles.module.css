@@ -1,0 +1,73 @@
+.demo {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1.5rem 0;
+  background: var(--ifm-background-surface-color);
+}
+.heading, .footer, .dialogHeader, .navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+.heading span, .footer span, .navigation span { font-size: .85rem; }
+.scroll {
+  height: 260px;
+  overflow: auto;
+  margin: 1rem 0;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  padding: .5rem;
+}
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.card {
+  padding: 0 0 .4rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  cursor: pointer;
+  text-align: left;
+}
+.card > span:last-child { display: block; padding: .4rem .5rem 0; font-size: .85rem; }
+.image {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 640 / 420;
+  overflow: hidden;
+  background: var(--ifm-color-emphasis-100);
+}
+.image img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; }
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #e85d89;
+  font-size: 2rem;
+  background: var(--ifm-color-emphasis-200);
+}
+.error { position: absolute; inset: auto 0 0; text-align: center; background: var(--ifm-background-color); }
+.pending { display: grid; place-items: center; min-height: 100px; color: var(--ifm-color-emphasis-700); }
+.pending span { color: #e85d89; font-size: 2rem; }
+.demo button:not(.card) { cursor: pointer; padding: .4rem .7rem; }
+.demo button:disabled { cursor: not-allowed; }
+.dialog {
+  width: min(90vw, 760px);
+  max-height: 90vh;
+  border: 0;
+  border-radius: 12px;
+  padding: 1rem;
+  color: var(--ifm-font-color-base);
+  background: var(--ifm-background-surface-color);
+}
+.dialog::backdrop { background: rgb(0 0 0 / 75%); }
+.dialogHeader { margin-bottom: .75rem; }
+.navigation { margin-top: .75rem; }
+@media (max-width: 480px) {
+  .grid { grid-template-columns: 1fr; }
+  .navigation span { display: none; }
+}
