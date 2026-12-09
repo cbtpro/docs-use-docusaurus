@@ -3,7 +3,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
 
 const imageCount = 100;
-const pageSize = 12;
+const pageSize = 10;
 
 function WaitingImage({src, index, eager = false}: {src: string; index: number; eager?: boolean}) {
   const [ready, setReady] = useState(false);
@@ -33,10 +33,80 @@ function WaitingImage({src, index, eager = false}: {src: string; index: number; 
 }
 
 export default function ImageLoadingDemo() {
-  const imageUrl = useBaseUrl('/img/image-loading-demo/space-progressive.jpg');
-  const images = useMemo(() => Array.from({length: imageCount}, (_, index) =>
-    `${imageUrl}?image=${String(index + 1).padStart(3, '0')}`,
-  ), [imageUrl]);
+  const imageRoot = useBaseUrl('/img/image-loading-demo');
+  const imageBatches = useMemo(() => [
+    [
+      `${imageRoot}/image-001.jpg`, `${imageRoot}/image-002.jpg`,
+      `${imageRoot}/image-003.jpg`, `${imageRoot}/image-004.jpg`,
+      `${imageRoot}/image-005.jpg`, `${imageRoot}/image-006.jpg`,
+      `${imageRoot}/image-007.jpg`, `${imageRoot}/image-008.jpg`,
+      `${imageRoot}/image-009.jpg`, `${imageRoot}/image-010.jpg`,
+    ],
+    [
+      `${imageRoot}/image-011.jpg`, `${imageRoot}/image-012.jpg`,
+      `${imageRoot}/image-013.jpg`, `${imageRoot}/image-014.jpg`,
+      `${imageRoot}/image-015.jpg`, `${imageRoot}/image-016.jpg`,
+      `${imageRoot}/image-017.jpg`, `${imageRoot}/image-018.jpg`,
+      `${imageRoot}/image-019.jpg`, `${imageRoot}/image-020.jpg`,
+    ],
+    [
+      `${imageRoot}/image-021.jpg`, `${imageRoot}/image-022.jpg`,
+      `${imageRoot}/image-023.jpg`, `${imageRoot}/image-024.jpg`,
+      `${imageRoot}/image-025.jpg`, `${imageRoot}/image-026.jpg`,
+      `${imageRoot}/image-027.jpg`, `${imageRoot}/image-028.jpg`,
+      `${imageRoot}/image-029.jpg`, `${imageRoot}/image-030.jpg`,
+    ],
+    [
+      `${imageRoot}/image-031.jpg`, `${imageRoot}/image-032.jpg`,
+      `${imageRoot}/image-033.jpg`, `${imageRoot}/image-034.jpg`,
+      `${imageRoot}/image-035.jpg`, `${imageRoot}/image-036.jpg`,
+      `${imageRoot}/image-037.jpg`, `${imageRoot}/image-038.jpg`,
+      `${imageRoot}/image-039.jpg`, `${imageRoot}/image-040.jpg`,
+    ],
+    [
+      `${imageRoot}/image-041.jpg`, `${imageRoot}/image-042.jpg`,
+      `${imageRoot}/image-043.jpg`, `${imageRoot}/image-044.jpg`,
+      `${imageRoot}/image-045.jpg`, `${imageRoot}/image-046.jpg`,
+      `${imageRoot}/image-047.jpg`, `${imageRoot}/image-048.jpg`,
+      `${imageRoot}/image-049.jpg`, `${imageRoot}/image-050.jpg`,
+    ],
+    [
+      `${imageRoot}/image-051.jpg`, `${imageRoot}/image-052.jpg`,
+      `${imageRoot}/image-053.jpg`, `${imageRoot}/image-054.jpg`,
+      `${imageRoot}/image-055.jpg`, `${imageRoot}/image-056.jpg`,
+      `${imageRoot}/image-057.jpg`, `${imageRoot}/image-058.jpg`,
+      `${imageRoot}/image-059.jpg`, `${imageRoot}/image-060.jpg`,
+    ],
+    [
+      `${imageRoot}/image-061.jpg`, `${imageRoot}/image-062.jpg`,
+      `${imageRoot}/image-063.jpg`, `${imageRoot}/image-064.jpg`,
+      `${imageRoot}/image-065.jpg`, `${imageRoot}/image-066.jpg`,
+      `${imageRoot}/image-067.jpg`, `${imageRoot}/image-068.jpg`,
+      `${imageRoot}/image-069.jpg`, `${imageRoot}/image-070.jpg`,
+    ],
+    [
+      `${imageRoot}/image-071.jpg`, `${imageRoot}/image-072.jpg`,
+      `${imageRoot}/image-073.jpg`, `${imageRoot}/image-074.jpg`,
+      `${imageRoot}/image-075.jpg`, `${imageRoot}/image-076.jpg`,
+      `${imageRoot}/image-077.jpg`, `${imageRoot}/image-078.jpg`,
+      `${imageRoot}/image-079.jpg`, `${imageRoot}/image-080.jpg`,
+    ],
+    [
+      `${imageRoot}/image-081.jpg`, `${imageRoot}/image-082.jpg`,
+      `${imageRoot}/image-083.jpg`, `${imageRoot}/image-084.jpg`,
+      `${imageRoot}/image-085.jpg`, `${imageRoot}/image-086.jpg`,
+      `${imageRoot}/image-087.jpg`, `${imageRoot}/image-088.jpg`,
+      `${imageRoot}/image-089.jpg`, `${imageRoot}/image-090.jpg`,
+    ],
+    [
+      `${imageRoot}/image-091.jpg`, `${imageRoot}/image-092.jpg`,
+      `${imageRoot}/image-093.jpg`, `${imageRoot}/image-094.jpg`,
+      `${imageRoot}/image-095.jpg`, `${imageRoot}/image-096.jpg`,
+      `${imageRoot}/image-097.jpg`, `${imageRoot}/image-098.jpg`,
+      `${imageRoot}/image-099.jpg`, `${imageRoot}/image-100.jpg`,
+    ],
+  ], [imageRoot]);
+  const images = useMemo(() => imageBatches.flat(), [imageBatches]);
   const [count, setCount] = useState(pageSize);
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState<number | null>(null);
@@ -53,10 +123,27 @@ export default function ImageLoadingDemo() {
   }, []);
 
   useEffect(() => {
+    imageBatches[0].forEach(src => {
+      const image = new window.Image();
+      image.src = src;
+    });
+  }, [imageBatches]);
+
+  useEffect(() => {
     if (active !== null && dialog.current && !dialog.current.open) {
       dialog.current.showModal();
     }
   }, [active]);
+
+  useEffect(() => {
+    if (active === null) return;
+    [-2, -1, 1, 2].forEach(offset => {
+      const index = active + offset;
+      if (index < 0 || index >= count) return;
+      const image = new window.Image();
+      image.src = images[index];
+    });
+  }, [active, count, images]);
 
   function loadMore() {
     if (loadingRef.current || count >= imageCount) return;
@@ -64,6 +151,13 @@ export default function ImageLoadingDemo() {
     setLoading(true);
     timer.current = window.setTimeout(() => {
       const nextCount = Math.min(count + pageSize, imageCount);
+      const nextBatchIndex = count / pageSize;
+      if (imageBatches[nextBatchIndex]) {
+        imageBatches[nextBatchIndex].forEach(src => {
+          const image = new window.Image();
+          image.src = src;
+        });
+      }
       setCount(nextCount);
       if (pendingIndex.current !== null && pendingIndex.current < nextCount) {
         setActive(pendingIndex.current);
@@ -113,23 +207,16 @@ export default function ImageLoadingDemo() {
 
   return (
     <section className={styles.demo} aria-label="100 张大图加载与相册交互演示">
-      <div className={styles.heading}>
-        <strong>100 张大图 · 触底加载与立体相册</strong>
-        <span>本地渐进式 JPEG · 每页 12 张</span>
-      </div>
       <div className={styles.grid}>
         {images.slice(0, count).map((src, index) => (
           <button key={src} type="button" className={styles.card} onClick={event => open(index, event.currentTarget)}>
-            <WaitingImage src={src} index={index} />
+            <WaitingImage src={src} index={index} eager={index >= count - pageSize} />
             <span>示例图片 {String(index + 1).padStart(3, '0')} · 点击预览</span>
           </button>
         ))}
         {loading && <div className={styles.pending}><span aria-hidden="true">♥</span> 正在加载下一页</div>}
       </div>
       <div className={styles.footer}>
-        <span aria-live="polite">
-          {loading ? '正在加载下一页' : count === imageCount ? `已加载全部 ${imageCount} 张图片` : `已加载 ${count} / ${imageCount} 张 · 继续向下滚动加载`}
-        </span>
         <button type="button" onClick={loadMore} disabled={loading || count === imageCount}>加载更多</button>
       </div>
       <dialog
@@ -162,34 +249,30 @@ export default function ImageLoadingDemo() {
       >
         {active !== null && (
           <>
-            <div className={styles.dialogHeader}>
-              <strong id="image-demo-title">图片 {String(active + 1).padStart(3, '0')} / {imageCount}</strong>
-              <button type="button" onClick={close}>关闭</button>
-            </div>
             <div className={styles.stage} role="group" aria-label="前后图片错位叠加预览">
               {[-2, -1, 0, 1, 2].map(offset => {
                 const index = active + offset;
                 if (index < 0 || index >= count) return null;
-                const position = styles[`offset${offset}`];
                 return (
                   <button
                     key={index}
                     type="button"
-                    className={`${styles.frame} ${position}`}
+                    className={styles.frame}
+                    data-offset={offset}
                     onClick={() => offset !== 0 && select(index)}
                     aria-label={offset === 0 ? `当前图片 ${index + 1}` : `切换到图片 ${index + 1}`}
                     aria-current={offset === 0 ? 'true' : undefined}
                     tabIndex={offset === 0 ? 0 : -1}
                   >
-                    <WaitingImage src={images[index]} index={index} eager={offset === 0} />
+                    <WaitingImage src={images[index]} index={index} eager={Math.abs(offset) <= 2} />
                   </button>
                 );
               })}
             </div>
             <div className={styles.navigation}>
-              <button type="button" onClick={() => select(active - 1)} disabled={active === 0}>上一张</button>
-              <span>方向键、点击侧图或左右滑动切换</span>
-              <button type="button" onClick={() => select(active + 1)} disabled={active === imageCount - 1}>下一张</button>
+              <button type="button" onClick={() => select(active - 1)} disabled={active === 0} aria-label="上一张">&lt;</button>
+              <button type="button" onClick={close} aria-label="关闭">×</button>
+              <button type="button" onClick={() => select(active + 1)} disabled={active === imageCount - 1} aria-label="下一张">&gt;</button>
             </div>
           </>
         )}
