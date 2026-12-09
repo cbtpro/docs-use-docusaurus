@@ -137,9 +137,9 @@ export default function ImageLoadingDemo({preloadCount: requestedPreloadCount = 
   }, []);
 
   useEffect(() => {
-    if (active !== null && dialog.current && !dialog.current.open) {
-      dialog.current.showModal();
-    }
+    if (active === null || !dialog.current) return;
+    if (!dialog.current.open) dialog.current.showModal();
+    dialog.current.focus({preventScroll: true});
   }, [active]);
 
   useEffect(() => {
@@ -222,6 +222,7 @@ export default function ImageLoadingDemo({preloadCount: requestedPreloadCount = 
         ref={dialog}
         className={styles.dialog}
         aria-label="图片预览"
+        tabIndex={-1}
         onClose={() => {
           setActive(null);
           opener.current?.focus();

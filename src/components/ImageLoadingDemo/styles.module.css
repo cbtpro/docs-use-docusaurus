@@ -71,7 +71,6 @@
   min-height: 100%;
   overflow: hidden;
   isolation: isolate;
-  perspective: 1200px;
 }
 .frame {
   position: absolute;
@@ -86,14 +85,13 @@
   background: transparent;
   transition: transform 420ms cubic-bezier(.2,.75,.25,1), opacity 420ms ease, filter 420ms ease;
   cursor: pointer;
-  transform-style: preserve-3d;
 }
 .frame .image { width: 100%; }
-.frame[data-offset="-2"] { z-index: 1; opacity: .42; filter: brightness(.72); transform: translate(-50%, calc(-50% + 42px)) translateX(-420px) rotateZ(-9deg) rotateY(24deg) scale(.56); }
-.frame[data-offset="-1"] { z-index: 2; opacity: .78; filter: brightness(.86); transform: translate(-50%, calc(-50% + 22px)) translateX(-245px) rotateZ(-5deg) rotateY(14deg) scale(.78); }
-.frame[data-offset="0"] { z-index: 4; opacity: 1; filter: brightness(1); transform: translate(-50%, -50%) rotateZ(0deg) rotateY(0deg) scale(1); cursor: default; }
-.frame[data-offset="1"] { z-index: 2; opacity: .78; filter: brightness(.86); transform: translate(-50%, calc(-50% + 22px)) translateX(245px) rotateZ(5deg) rotateY(-14deg) scale(.78); }
-.frame[data-offset="2"] { z-index: 1; opacity: .42; filter: brightness(.72); transform: translate(-50%, calc(-50% + 42px)) translateX(420px) rotateZ(9deg) rotateY(-24deg) scale(.56); }
+.frame[data-offset="-2"] { z-index: 1; opacity: .42; filter: brightness(.72); transform: translate(-50%, calc(-50% + 42px)) translateX(-420px) rotate(-10deg) scale(.56); }
+.frame[data-offset="-1"] { z-index: 2; opacity: .78; filter: brightness(.86); transform: translate(-50%, calc(-50% + 22px)) translateX(-245px) rotate(-6deg) scale(.78); }
+.frame[data-offset="0"] { z-index: 4; opacity: 1; filter: brightness(1); transform: translate(-50%, -50%) rotate(0deg) scale(1); cursor: default; }
+.frame[data-offset="1"] { z-index: 2; opacity: .78; filter: brightness(.86); transform: translate(-50%, calc(-50% + 22px)) translateX(245px) rotate(6deg) scale(.78); }
+.frame[data-offset="2"] { z-index: 1; opacity: .42; filter: brightness(.72); transform: translate(-50%, calc(-50% + 42px)) translateX(420px) rotate(10deg) scale(.56); }
 .navigation {
   position: absolute;
   z-index: 10;
@@ -128,8 +126,8 @@
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stage { min-height: 100%; }
   .frame { width: min(78vw, 520px); }
-  .frame[data-offset="-2"] { transform: translate(-50%, calc(-50% + 28px)) translateX(-250px) rotateZ(-8deg) rotateY(24deg) scale(.48); }
-  .frame[data-offset="-1"] { transform: translate(-50%, calc(-50% + 16px)) translateX(-145px) rotateZ(-5deg) rotateY(14deg) scale(.72); }
-  .frame[data-offset="1"] { transform: translate(-50%, calc(-50% + 16px)) translateX(145px) rotateZ(5deg) rotateY(-14deg) scale(.72); }
-  .frame[data-offset="2"] { transform: translate(-50%, calc(-50% + 28px)) translateX(250px) rotateZ(8deg) rotateY(-24deg) scale(.48); }
+  .frame[data-offset="-2"] { transform: translate(-50%, calc(-50% + 28px)) translateX(-250px) rotate(-10deg) scale(.48); }
+  .frame[data-offset="-1"] { transform: translate(-50%, calc(-50% + 16px)) translateX(-145px) rotate(-6deg) scale(.72); }
+  .frame[data-offset="1"] { transform: translate(-50%, calc(-50% + 16px)) translateX(145px) rotate(6deg) scale(.72); }
+  .frame[data-offset="2"] { transform: translate(-50%, calc(-50% + 28px)) translateX(250px) rotate(10deg) scale(.48); }
 }
