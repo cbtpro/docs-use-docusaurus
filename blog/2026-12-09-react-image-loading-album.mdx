@@ -1,0 +1,176 @@
+---
+title: React 图片加载方案：从触底翻页到全屏相册
+authors: [cbtpro]
+slug: react-image-loading-album
+description: 从图片地址准备、原生图片渐进绘制，到触底翻页、全屏相册切换和草稿预览，梳理 React 图片加载的完整流程。
+tags: [react, 前端, 组件设计]
+---
+
+import ImageLoadingDemo from '@site/src/components/ImageLoadingDemo';
+
+图片列表中的等待不止一种：翻页要等下一页数据，图片地址可能需要先签名，原生图片还要下载和解码。如果把这些阶段都归结为一个 `loading`，占位、切换和错误处理就很容易互相干扰。
+
+本文把流程分成**地址准备**和**图片下载**两段：前者立即显示心形占位；地址就绪后挂载原生 `<img>`，让浏览器在占位上方绘制图片；`load` 后移除占位，让透明图片恢复正常背景。列表、相册和草稿预览都可以遵循这套约定。
+
+{/* truncate */}
+
+## 图片加载的两个阶段
+
+| 阶段 | 页面行为 | 结束条件 |
+| --- | --- | --- |
+| 地址准备 | 立即显示占位，预留图片区域 | 地址或页面模块就绪 |
+| 图片下载 | 挂载原生图片，占位保留在图片下方 | 图片触发 `load`，或进入失败处理 |
+
+组件可以按职责拆分：
+
+| 组件 | 职责 |
+| --- | --- |
+| `ImageSourceBoundary` | 为尚未就绪的地址提供 Suspense 边界和占位 |
+| `ResponsiveImage` | 管理原生图片、`srcSet`、懒加载和候选地址失败回退 |
+| `ImageWaitingCover` | 提供统一心形封面，适配卡片、头像和全屏预览 |
+
+卡片、头像、详情、最近访问和草稿预览复用这些职责。用 `aspect-ratio` 或已知宽高预留空间，避免加载前后布局跳动。占位位于图片下方，下载中不要把 `<img>` 隐藏到 `load` 才显示；否则即使浏览器提前解码出了像素，用户也看不到。
+
+服务端可以提供渐进式 JPEG 或 Adam7 隔行 PNG。慢网下可能看到画面逐步细化；快网、缓存命中或浏览器解码策略不同，也可能一次出现完整画面。`load` 只说明资源加载完成，并不保证之前一定出现过中间画面。
+
+透明图尤其要在 `load` 后移除占位，否则占位会透过图片显示。失败时也要有明确的错误状态或重试入口；切换地址时重置加载状态，并防止旧地址的事件覆盖新地址的状态。
+
+## 向下滚动加载下一页
+
+触底请求的是**下一页作品数据**，不是直接请求下一张图片。数据返回后，虚拟列表渲染视口附近的卡片；卡片内的原生图片再根据 `loading="lazy"` 和 `srcSet` 选择请求时机和尺寸。
+
+下面的监听只响应从上方滑到页底的过程，同一次停留不会反复触发。示例使用 React 提供 `useEffectEvent` 的版本：
+
+```tsx
+import { useEffect, useEffectEvent } from 'react'
+
+export function useInfiniteScroll(enabled: boolean, loadMore: () => void) {
+  const loadAtBottom = useEffectEvent((previousTop: number, root: Element) => {
+    if (!enabled || root.scrollTop <= previousTop) return
+
+    const bottom = root.scrollHeight - root.clientHeight
+    if (Math.ceil(previousTop) < bottom && Math.ceil(root.scrollTop) >= bottom) {
+      loadMore()
+    }
+  })
+
+  useEffect(() => {
+    const root = document.scrollingElement
+    if (!root) return
+
+    let previousTop = root.scrollTop
+    const onScroll = () => {
+      loadAtBottom(previousTop, root)
+      previousTop = root.scrollTop
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+}
+```
+
+馆藏页面根据分页、请求和预览状态启用监听：
+
+```tsx
+useInfiniteScroll(
+  model.hasNext && !loading && !hasError && !preview,
+  model.showNext,
+)
+```
+
+请求按页去重，等待时已加载的卡片继续可用，新页区域显示占位。短页面尚不能滚动、用户停在底部或请求失败时，单靠这个监听无法继续，因此还要提供「加载更多」和重试入口。若列表使用内部滚动容器，应改为监听该容器，而不是 `window`。
+
+## 点击封面打开全屏预览
+
+封面使用可聚焦的按钮，让鼠标、触摸和键盘都能打开预览：
+
+```tsx
+<Button
+  type="text"
+  className="media-cover-button"
+  aria-label={`预览 ${media.code}`}
+  onClick={onOpen}
+>
+  <Cover code={media.code} coverKey={media.coverKey} purpose={coverPurpose} />
+</Button>
+```
+
+预览状态可以同步到路由：`p` 记录当前作品，`image` 记录作品内选中的图片。这里假定 `update` 的第二个参数为 `true` 时替换历史项：
+
+```tsx
+const onOpen = (p: string) => update({ p, image: '' })
+const onSelect = (p: string) => update({ p, image: '' }, true)
+const onSelectImage = (image: string) => update({ image }, true)
+const onClose = () => update({ p: '', image: '' }, true)
+```
+
+打开时新增历史项，左右切换替换当前项；刷新后通过参数恢复预览。相册模块可以按需加载，模块准备期间由 Suspense 显示占位。对话框需要管理焦点、支持关闭，并在关闭后将焦点还给当前封面；若封面已移出虚拟列表，则回到结果标题等稳定位置。
+
+## 全屏相册左右切换
+
+相邻作品按**当前筛选和排序后的顺序**计算，视图模型按需加载相邻作品所在的数据页。左右按钮、两侧封面、方向键和移动端水平滑动应走同一个选择入口。
+
+```tsx
+const previous = adjacent(-1)
+const next = adjacent(1)
+const previousCode = previous?.code !== active?.code ? previous?.code : undefined
+const nextCode = next?.code !== active?.code ? next?.code : undefined
+const navigation = useAlbumNavigation(previousCode, nextCode, onSelect)
+
+return (
+  <div
+    className="album-stage"
+    onTouchStart={navigation.startSwipe}
+    onTouchEnd={navigation.finishSwipe}
+    onTouchCancel={navigation.cancelSwipe}
+    onClickCapture={navigation.ignoreSwipeClick}
+  >
+    <Button
+      aria-label="上一张"
+      disabled={!previousCode}
+      onClick={() => previousCode && onSelect(previousCode)}
+    />
+    {/* 中央图片与两侧封面在此渲染 */}
+    <Button
+      aria-label="下一张"
+      disabled={!nextCode}
+      onClick={() => nextCode && onSelect(nextCode)}
+    />
+  </div>
+)
+```
+
+中央图片优先加载，两侧封面按距离叠放并缩小；相邻作品跨页时，等待中的位置显示占位。滑动需要区分水平与垂直手势，并避免滑动结束时误触发点击。
+
+快速切换时取消上一部作品尚未完成的图库请求，同时按作品标识匹配响应，防止旧响应覆盖当前标题、操作和分享链接。取消请求不一定能阻止已经完成的响应，因此仍要检查标识；当前作品确认后再记录最近访问。
+
+## 草稿预览与图片交付
+
+草稿通过加密请求提交给服务端处理，水印由服务端写入图片。等待签名地址时显示占位；地址返回后，原生 `<img>` 直接从对象存储下载。临时地址读取失败时可重新申请一次，并在再次失败后显示错误。正式上传仍使用用户选中的源文件，避免把预览水印写回原件。
+
+已入库图片可以使用稳定的展示地址。应用校验访问权限并确定水印版本后，再跳转到对象存储签发的短期地址。有效期应结合缓存、泄露风险和业务需要配置；例如默认 15 分钟，并允许在设置中调整。
+
+## 如何验证
+
+使用测试服务器或浏览器工具分段返回渐进式图片，分别检查：
+
+1. **首批像素到达前**：占位已经显示，图片区域尺寸稳定。
+2. **部分数据到达后**：响应仍在进行时，观察浏览器是否已开始绘制。
+3. **完整响应结束后**：占位消失，图片完整显示；透明图不透出占位。
+
+回归时还要覆盖触底翻页、手动加载和失败重试、全屏相册切换、头像、对象浏览器和草稿预览。通过延迟旧请求模拟快速切换，确认旧结果不会覆盖当前作品。渐进绘制与编码和浏览器有关，测试应记录实际环境，而不是假定所有浏览器都会在同一时刻展示中间画面。
+
+## 100 张大图触底加载与错位相册预览
+
+交互演示放在文章最底部。页面滚动到这里后，向下滚动页面本身，在底部加载下一批图片；也可以点击「加载更多」。列表请求由 Service Worker 拦截并模拟后端分页接口，每次返回 10 个明确的图片地址。100 张图片分别使用独立的渐进式 JPEG 文件，地址为 `image-001.jpg` 至 `image-100.jpg`，浏览器会分别请求和缓存。模拟接口有短暂延迟，图片地址准备也有延迟，便于观察占位。
+
+点击任意封面打开相册：当前图片在中央最大显示，前后图片按距离逐层缩小、下移并错位叠加；点击两侧图片、使用方向键或触摸滑动切换。`preloadCount` 控制当前图片两侧各预热多少张，并在当前批次剩余该数量时请求下一组十张；关闭后焦点回到封面。调用方可以按页面需求传入预加载数量：
+
+```tsx
+<ImageLoadingDemo preloadCount={3} />
+```
+
+图片来自 [vue-star-bg 项目的星空背景](https://github.com/cbtpro/vue-star-bg/blob/main/public/%E6%98%9F%E7%A9%BA%E5%8A%A8%E6%80%81%E8%83%8C%E6%99%AF.png)，项目中保留原图、Adam7 隔行 PNG 和渐进式 JPEG。Adam7 PNG 会按不同像素位置分层补全，可能呈现条带式变化；演示改用渐进式 JPEG，编码包含由粗到细的扫描，慢网下更接近从模糊到清晰的效果。JPEG 不支持透明度，转换时以黑色为底合成。慢网模拟时可在浏览器开发者工具中限制网络速度。
+
+<ImageLoadingDemo preloadCount={3} />

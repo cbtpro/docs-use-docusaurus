@@ -1,0 +1,133 @@
+.demo {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1.5rem 0;
+  background: var(--ifm-background-surface-color);
+}
+.heading, .footer, .navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+.heading span, .footer span, .navigation span { font-size: .85rem; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }
+.card {
+  padding: 0 0 .4rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  cursor: pointer;
+  text-align: left;
+}
+.card > span:last-child { display: block; padding: .4rem .5rem 0; font-size: .85rem; }
+.image {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--ifm-color-emphasis-100);
+}
+.image img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; }
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #e85d89;
+  font-size: 2rem;
+  background: var(--ifm-color-emphasis-200);
+}
+.error { position: absolute; inset: auto 0 0; text-align: center; background: var(--ifm-background-color); }
+.pending { display: grid; place-items: center; min-height: 100px; color: var(--ifm-color-emphasis-700); }
+.pending span { color: #e85d89; font-size: 2rem; }
+.errorMessage { color: var(--ifm-color-danger); }
+.demo button:not(.card) { cursor: pointer; padding: .4rem .7rem; }
+.demo button:disabled { cursor: not-allowed; }
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: var(--ifm-font-color-base);
+  background: rgb(8 12 22 / 82%);
+  backdrop-filter: blur(18px) saturate(120%);
+}
+.dialog::backdrop { background: rgb(3 6 12 / 72%); backdrop-filter: blur(12px); }
+.stage {
+  position: relative;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+.frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(48vw, 760px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: none;
+  background: transparent;
+  transition: transform 420ms cubic-bezier(.2,.75,.25,1), opacity 420ms ease, filter 420ms ease;
+  cursor: pointer;
+}
+.frame .image { width: 100%; }
+.frame[data-offset="-2"] { z-index: 1; opacity: .42; filter: brightness(.72); transform: translate(-50%, calc(-50% + 42px)) translateX(-420px) rotate(-10deg) scale(.56); }
+.frame[data-offset="-1"] { z-index: 2; opacity: .78; filter: brightness(.86); transform: translate(-50%, calc(-50% + 22px)) translateX(-245px) rotate(-6deg) scale(.78); }
+.frame[data-offset="0"] { z-index: 4; opacity: 1; filter: brightness(1); transform: translate(-50%, -50%) rotate(0deg) scale(1); cursor: default; }
+.frame[data-offset="1"] { z-index: 2; opacity: .78; filter: brightness(.86); transform: translate(-50%, calc(-50% + 22px)) translateX(245px) rotate(6deg) scale(.78); }
+.frame[data-offset="2"] { z-index: 1; opacity: .42; filter: brightness(.72); transform: translate(-50%, calc(-50% + 42px)) translateX(420px) rotate(10deg) scale(.56); }
+.navigation {
+  position: absolute;
+  z-index: 10;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  transform: translateX(-50%);
+}
+.navigation button {
+  width: 52px;
+  height: 52px;
+  padding: 0 !important;
+  border: 1px solid rgb(255 255 255 / 18%) !important;
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(255 255 255 / 10%);
+  backdrop-filter: blur(12px);
+  font-size: 1.35rem;
+}
+.navigation button:disabled { opacity: .28; }
+.dialog .image { background: transparent; }
+.dialog .cover { background: rgb(255 255 255 / 8%); backdrop-filter: blur(10px); }
+@media (max-width: 480px) {
+  .grid { grid-template-columns: 1fr; }
+  .navigation span { display: none; }
+}
+@media (max-width: 700px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage { min-height: 100%; }
+  .frame { width: min(78vw, 520px); }
+  .frame[data-offset="-2"] { transform: translate(-50%, calc(-50% + 28px)) translateX(-250px) rotate(-10deg) scale(.48); }
+  .frame[data-offset="-1"] { transform: translate(-50%, calc(-50% + 16px)) translateX(-145px) rotate(-6deg) scale(.72); }
+  .frame[data-offset="1"] { transform: translate(-50%, calc(-50% + 16px)) translateX(145px) rotate(6deg) scale(.72); }
+  .frame[data-offset="2"] { transform: translate(-50%, calc(-50% + 28px)) translateX(250px) rotate(10deg) scale(.48); }
+}
