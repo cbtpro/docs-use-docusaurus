@@ -20,7 +20,8 @@
     return t * t * (3 - 2 * t);
   };
   const rand = (a, b) => mix(a, b, Math.random());
-  const giantChance = 0.12;
+  const giantChance = 0.12,
+    clusterChance = 0.25;
   let zen = false,
     breathLevel = 0,
     micReady = false,
@@ -171,7 +172,8 @@
     // The giant keeps the same silhouette as the normal film at detachment,
     // then expands into view. Rendering and hit testing use this same radius.
     const expansion = b.giant ? ease(b.age / 0.78) : 0;
-    b.pr = mix(b.radius, 0.46, expansion) * scale;
+    const growth = b.small ? ease(b.age / 0.16) : 1;
+    b.pr = mix(b.radius, 0.46, expansion) * scale * growth;
   }
   function ambient(x, y, r, z) {
     const scale = (s * 2.65) / (2.65 - z);
@@ -324,10 +326,44 @@
       if (state === 'release' && transition === 1) detach(r, c);
     }
   }
+  // Smaller films peel off the two sides of the rim. Each pair takes
+  // a different path, so even a five-bubble release can spread out.
+  function addCompanions(main, amount) {
+    const firstSide = Math.random() < 0.5 ? -1 : 1;
+    const dx = Math.cos(angle),
+      dy = -Math.sin(angle);
+    for (let i = 0; i < amount; i++) {
+      const side = i % 2 === 0 ? firstSide : -firstSide;
+      const outer = i >= 2;
+      const offset = side * unit * (outer ? 0.42 : 0.26);
+      const forward = outer ? rand(0.15, 0.23) : rand(0.39, 0.48);
+      const lateral = side * (outer ? rand(0.36, 0.45) : rand(0.2, 0.29));
+      const b = {
+        ...main,
+        small: true,
+        x: (wx - w * 0.5 + dy * offset + dx * unit * 0.32) / s,
+        y: (wy - h * 0.5 - dx * offset + dy * unit * 0.32) / s,
+        radius: main.radius * (rand(0.49, 0.54) - i * 0.095),
+        vx: dx * forward + dy * lateral,
+        vy: dy * forward - dx * lateral - 0.08,
+        vz: rand(-0.34, 0.16),
+        life: rand(6, 10),
+        phase: rand(0, 2 * Math.PI),
+        tint: rand(-0.52, 0.77),
+        tilt: angle + Math.atan2(lateral, forward),
+      };
+      project(b);
+      bubbles.push(b);
+    }
+  }
+
   function detach(r, c) {
     const x = wx + unit * c * 0.925 * Math.cos(angle),
       y = wy - unit * c * 0.925 * Math.sin(angle);
-    const giant = Math.random() < giantChance;
+    const roll = Math.random();
+    const giant = roll < giantChance;
+    const cluster = !giant && roll < giantChance + clusterChance;
+    const amount = cluster ? 2 + Math.floor(Math.random() * 4) : 1;
     const speed = (0.33 - 0.096 * power) * (giant ? 0.45 : 1);
     const b = {
       x: (x - w * 0.5) / s,
@@ -346,9 +382,12 @@
       decor: false,
     };
     project(b);
-    if (bubbles.length >= 36) bubbles.shift();
+    // Reserve the whole group before adding any of its members.
+    if (bubbles.length + amount > 36) bubbles.splice(0, bubbles.length + amount - 36);
     bubbles.push(b);
-    count.textContent = ++released;
+    if (cluster) addCompanions(b, amount - 1);
+    released += amount;
+    count.textContent = released;
     const perfect = timed && inGoldZone();
     if (timed) {
       points += perfect ? 30 : 10;
@@ -356,6 +395,7 @@
       feedback(perfect ? '完美  +30' : '+10', x, y);
     }
     if (giant && !zen) notify('巨型泡泡！');
+    if (cluster && !zen) notify(`一口气吹出 ${amount} 个泡泡！`);
     if (zen) {
       const pitch = [392, 440, 523, 587, 659][released % 5] * (giant ? 0.5 : 1);
       note(pitch, pitch, 1.35, 0.032);
@@ -398,6 +438,7 @@
     bubbles.sort((a, b) => a.z - b.z);
   }
   function drawBubble(b) {
+    if (!b.pr) return;
     const wobble = b.decor ? 0 : 0.106 * Math.sin(21 * b.age) * Math.exp(-3.8 * b.age);
     const v = 1 + wobble + 0.012 * Math.sin(b.phase * 3.5);
     const alpha = b.decor ? 0.88 + 0.14 * b.z : 1;
@@ -435,7 +476,7 @@
   function hitBubble(x, y) {
     for (let i = bubbles.length - 1; i >= 0; i--) {
       const b = bubbles[i];
-      if (Math.hypot(b.px - x, b.py - y) <= Math.max(17, b.pr)) return b;
+      if (b.pr > 0 && Math.hypot(b.px - x, b.py - y) <= Math.max(17, b.pr)) return b;
     }
     return null;
   }
